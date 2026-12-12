@@ -673,7 +673,20 @@ button {
     color: var(--text-primary);
   }
 
-  .button-secondary:hover,
+  .skill-filter-button.button-primary:hover {
+    transform: none;
+    border-color: var(--text-primary);
+    background: var(--text-primary);
+    color: var(--background);
+  }
+
+  .button-secondary:hover {
+    transform: translateY(-2px);
+    border-color: var(--border);
+    background: var(--surface-card);
+    color: var(--text-primary);
+  }
+
   .icon-button:hover {
     transform: translateY(-2px);
     border-color: var(--text-primary);

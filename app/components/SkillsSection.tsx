@@ -138,6 +138,7 @@ export default function SkillsSection({ categories }: { categories: readonly str
         {visibleSkills.map(skill => (
           <article
             key={skill.name}
+            data-revealed={displayedCategory === "All" ? undefined : ""}
             className="surface-card flex min-h-40 flex-col items-center justify-center p-4 text-center"
           >
             <div className="mb-4 flex h-12 items-center justify-center">
@@ -168,7 +169,7 @@ function FilterButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={active ? "button-primary" : "button-secondary"}
+      className={`skill-filter-button ${active ? "button-primary" : "button-secondary"}`}
     >
       {children}
     </button>

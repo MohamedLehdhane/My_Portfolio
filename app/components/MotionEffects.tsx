@@ -11,13 +11,22 @@ export default function MotionEffects() {
   useEffect(() => {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const revealTargets = Array.from(
-      document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR),
-    );
     let observer: IntersectionObserver | null = null;
     let scrollFrame = 0;
     let pointerFrame = 0;
     let latestPointer: { target: Element; x: number; y: number } | null = null;
+
+    const observeRevealTarget = (target: Node) => {
+      if (!(target instanceof Element)) return;
+
+      if (target.matches(REVEAL_SELECTOR) && !target.hasAttribute("data-revealed")) {
+        observer?.observe(target);
+      }
+
+      target.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach(element => {
+        if (!element.hasAttribute("data-revealed")) observer?.observe(element);
+      });
+    };
 
     const configureReveal = () => {
       observer?.disconnect();
@@ -40,10 +49,17 @@ export default function MotionEffects() {
       );
 
       root.classList.add("motion-ready");
-      revealTargets.forEach(target => {
+      document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach(target => {
         if (!target.hasAttribute("data-revealed")) observer?.observe(target);
       });
     };
+
+    const mutationObserver = new MutationObserver(records => {
+      records.forEach(record => {
+        record.addedNodes.forEach(observeRevealTarget);
+      });
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     const updateScrollProgress = () => {
       if (reducedMotion.matches || scrollFrame !== 0) return;
@@ -97,6 +113,7 @@ export default function MotionEffects() {
 
     return () => {
       observer?.disconnect();
+      mutationObserver.disconnect();
       root.classList.remove("motion-ready");
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", updateScrollProgress);

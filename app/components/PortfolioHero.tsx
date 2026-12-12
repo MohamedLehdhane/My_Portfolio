@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Container from "./Container";
 
 const roles = ["Network Security", "SOC Operations", "Blue Team", "Cloud Security"];
 
 const navigationItems = [
-  { id: "philosophy", label: "ABOUT" },
-  { id: "education", label: "EDUCATION" },
-  { id: "experience", label: "EXPERIENCE" },
-  { id: "projects", label: "PROJECTS" },
-  { id: "skills", label: "SKILLS" },
-  { id: "certifications", label: "CERTIFICATIONS" },
-  { id: "interests", label: "INTERESTS" },
+  { id: "philosophy", label: "About" },
+  { id: "education", label: "Education" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "certifications", label: "Certifications" },
+  { id: "interests", label: "Interests" },
 ] as const;
 
 type HeroLinks = {
@@ -33,8 +33,9 @@ export default function PortfolioHero({
   const [activeSection, setActiveSection] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
-  const [isLoaded, setIsLoaded] = useState(false);
   const [typedRole, setTypedRole] = useState(roles[0]);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let animationFrame = 0;
@@ -81,22 +82,15 @@ export default function PortfolioHero({
 
   useEffect(() => {
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let animationFrame: number | undefined;
 
     const updateMotionPreference = () => {
       setPrefersReducedMotion(reducedMotionQuery.matches);
-      if (reducedMotionQuery.matches) {
-        setIsLoaded(true);
-      } else {
-        animationFrame = window.requestAnimationFrame(() => setIsLoaded(true));
-      }
     };
 
     updateMotionPreference();
     reducedMotionQuery.addEventListener("change", updateMotionPreference);
     return () => {
       reducedMotionQuery.removeEventListener("change", updateMotionPreference);
-      if (animationFrame !== undefined) window.cancelAnimationFrame(animationFrame);
     };
   }, []);
 
@@ -133,142 +127,151 @@ export default function PortfolioHero({
     return () => window.clearTimeout(timeout);
   }, [prefersReducedMotion]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        !menuRef.current?.contains(target) &&
+        !menuButtonRef.current?.contains(target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia(
+      "(min-width: 640px) and (hover: hover) and (pointer: fine)",
+    );
+    const closeOnDesktop = () => {
+      if (desktopQuery.matches) setMenuOpen(false);
+    };
+
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    return () => desktopQuery.removeEventListener("change", closeOnDesktop);
+  }, []);
+
   const navLinkClass = (sectionId: string) =>
-    `rounded-full border px-2 py-1.5 text-[9px] font-bold tracking-wide transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 ${
-      activeSection === sectionId
-        ? "border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-[#050510] shadow-[0_0_18px_rgba(34,211,238,0.2)]"
-        : "border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 hover:border-cyan-300/40 hover:text-cyan-50"
-    }`;
+    `nav-link ${activeSection === sectionId ? "nav-link-active" : ""}`;
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
-      <nav aria-label="Main navigation" className="fixed inset-x-0 top-3 z-50 sm:top-5">
-        <Container className="relative flex items-center justify-between">
-          <a href="#top" className="flex w-24 flex-col items-center gap-1 text-center" onClick={closeMenu}>
-            <span className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-300/40 bg-[#07101e]/80 text-sm font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-br from-cyan-300 to-fuchsia-400 shadow-[0_0_22px_rgba(34,211,238,0.15)]">
+      <nav aria-label="Main navigation" className="navbar">
+        <Container className="navbar-container relative flex items-center justify-between">
+          <a href="#top" className="flex items-center gap-3" onClick={closeMenu}>
+            <span className="brand-mark" aria-hidden="true">
               ML
             </span>
-            <span className="whitespace-nowrap text-[8px] font-bold tracking-[0.16em] text-cyan-50/75">
-              MOHAMED LEHDHANE
+            <span className="brand-name whitespace-nowrap">
+              Mohamed Lehdhane
             </span>
           </a>
 
-          <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1.5 rounded-full border border-cyan-100/10 bg-[#080b14]/80 px-2 py-2 shadow-[0_10px_35px_rgba(0,0,0,0.35)] backdrop-blur-xl lg:flex">
+          <div className="desktop-nav nav-panel items-center">
             {navigationItems.map(item => (
-              <a key={item.id} href={`#${item.id}`} className={navLinkClass(item.id)}>
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={navLinkClass(item.id)}
+                aria-current={activeSection === item.id ? "location" : undefined}
+              >
                 {item.label}
               </a>
             ))}
           </div>
 
-          <a
-            href="#contact"
-            className="hidden rounded-full border border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-4 py-2 text-[10px] font-bold tracking-wide text-[#050510] shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 lg:inline-flex"
-          >
-            LET&apos;S CONNECT
+          <a href="#contact" className="button-primary nav-cta">
+            Let&apos;s Connect
           </a>
 
           <button
+            ref={menuButtonRef}
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen(open => !open)}
-            className={`grid h-11 w-11 place-items-center rounded-full border backdrop-blur-lg transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 lg:hidden ${
-              menuOpen
-                ? "border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-[#050510]"
-                : "border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 hover:border-cyan-300/40 hover:text-cyan-50"
-            }`}
+            className="icon-button menu-toggle"
           >
-            <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
               {menuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
           </button>
 
-          {menuOpen && (
-            <div
-              id="mobile-navigation"
-              className="absolute right-0 top-[calc(100%+0.75rem)] flex w-64 flex-col gap-3 rounded-2xl border border-cyan-100/10 bg-[#080b14]/95 p-5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:hidden"
-            >
-              {navigationItems.map(item => (
-                <a key={item.id} href={`#${item.id}`} className={navLinkClass(item.id)} onClick={closeMenu}>
-                  {item.label}
-                </a>
-              ))}
+          <div
+            ref={menuRef}
+            id="mobile-navigation"
+            aria-hidden={!menuOpen}
+            inert={!menuOpen}
+            className={`mobile-nav ${menuOpen ? "is-open" : ""}`}
+          >
+            {navigationItems.map(item => (
               <a
-                href="#contact"
+                key={item.id}
+                href={`#${item.id}`}
+                className={navLinkClass(item.id)}
+                aria-current={activeSection === item.id ? "location" : undefined}
                 onClick={closeMenu}
-                className="mt-1 rounded-full border border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-4 py-2 text-center text-[10px] font-bold tracking-wide text-[#050510] shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
-                LET&apos;S CONNECT
+                {item.label}
               </a>
-            </div>
-          )}
+            ))}
+            <a href="#contact" onClick={closeMenu} className="button-primary nav-cta">
+              Let&apos;s Connect
+              </a>
+          </div>
         </Container>
       </nav>
 
-      <section id="top" className="relative isolate min-h-[90svh] overflow-hidden bg-[#050510]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 52% 45%, rgba(34,211,238,0.15), transparent 34%), radial-gradient(ellipse at 78% 68%, rgba(217,70,239,0.12), transparent 35%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.08]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #1a1a2e 1px, transparent 1px), linear-gradient(to bottom, #1a1a2e 1px, transparent 1px)",
-            backgroundSize: "4rem 4rem",
-            maskImage: "radial-gradient(ellipse 75% 70% at 50% 45%, #000 55%, transparent 100%)",
-          }}
-        />
-
+      <section id="top" className="hero-section">
         <Container
-          className={`relative grid min-h-[90svh] grid-cols-1 items-center gap-8 pb-12 pt-24 transition-opacity duration-700 motion-reduce:transition-none lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:gap-16 lg:pb-20 lg:pt-28 ${
-            prefersReducedMotion || isLoaded ? "opacity-100" : "opacity-0"
-          }`}
+          className="hero-content grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:gap-16"
         >
-          <div className="relative z-10 order-1 max-w-3xl">
-            <div className="mb-5 flex items-center gap-3 text-[11px] font-bold tracking-[0.3em] text-cyan-200/80">
-              <span>HELLO, I AM</span>
-              <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-cyan-300 to-fuchsia-400" />
-            </div>
+          <div className="order-1 max-w-3xl">
+            <p className="mono-label mb-5">Hello, I&apos;m</p>
 
-            <h1 className="flex flex-col text-[clamp(2.25rem,3.8vw,3.75rem)] font-black uppercase leading-[0.9] tracking-[-0.07em]">
-              <span className="bg-gradient-to-r from-cyan-300 via-cyan-100 to-fuchsia-400 bg-clip-text text-transparent">
-                MOHAMED
-              </span>
-              <span className="mt-2 text-white">LEHDHANE</span>
+            <h1 className="hero-title">
+              <span className="block">Mohamed</span>
+              <span className="mt-2 block">Lehdhane</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-sm font-semibold leading-relaxed text-cyan-50/90">
-              Cybersecurity &amp; Digital Trust Engineering Student <span className="text-fuchsia-300">|</span> ENSAJ
+            <p className="mt-5 max-w-xl text-base font-medium leading-relaxed sm:text-lg">
+              Cybersecurity &amp; Digital Trust Engineering Student <span className="text-muted">|</span> ENSAJ
             </p>
 
-            <div className="mt-4 flex min-h-7 items-center gap-3 text-sm font-bold text-cyan-200 sm:text-base">
-              <span className="text-[9px] uppercase tracking-[0.2em] text-cyan-600">Focus</span>
-              <span className="bg-gradient-to-r from-cyan-300 to-fuchsia-300 bg-clip-text text-transparent">
-                {typedRole}
-              </span>
-              <span aria-hidden="true" className={`h-5 w-px bg-cyan-300 ${prefersReducedMotion ? "" : "animate-pulse motion-reduce:animate-none"}`} />
+            <div className="mt-4 flex min-h-7 items-center gap-3 text-sm font-medium sm:text-base">
+              <span className="mono-label">Focus</span>
+              <span>{typedRole}</span>
+              <span aria-hidden="true" className="h-5 w-px bg-[var(--text-secondary)]" />
             </div>
 
-            <p className="mt-4 max-w-xl text-xs leading-relaxed text-cyan-100/65 sm:text-sm">
+            <p className="hero-copy mt-4">
               Passionate about network security, cyber defense, and building secure digital environments.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="/Mohamed_LEHDHANE_CV%20FINAL.pdf"
                 download="Mohamed_LEHDHANE_CV_FINAL.pdf"
-                className="inline-flex items-center gap-2 rounded-full border border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-4 py-2 text-[10px] font-bold tracking-wide text-[#050510] shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="button-primary gap-2"
               >
                 <DownloadIcon />
                 Download CV (PDF)
@@ -280,17 +283,13 @@ export default function PortfolioHero({
             </div>
           </div>
 
-          <aside className="relative z-10 order-2 max-w-xl border-l border-fuchsia-400/40 py-2 pl-6 sm:pl-8 lg:ml-auto lg:max-w-sm">
-            <span aria-hidden="true" className="mb-3 block text-5xl leading-none text-cyan-400/70">&ldquo;</span>
-            <blockquote className="text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl">
+          <aside className="quote-block order-2 lg:ml-auto">
+            <blockquote className="quote-text">
               Good security is invisible. Great security is{" "}
-              <span className="bg-gradient-to-r from-cyan-300 to-fuchsia-400 bg-clip-text text-transparent">
-                built in from the start.
-              </span>
+              built in from the start.
             </blockquote>
-            <span aria-hidden="true" className="mt-5 block h-px w-10 bg-gradient-to-r from-cyan-300 to-fuchsia-400" />
 
-            <div className="mt-8 grid grid-cols-3 gap-3">
+            <div className="mt-7 grid grid-cols-3 gap-3">
               <Stat value={String(projectCount)} label="PROJECTS" />
               <Stat value={String(skillAreaCount)} label="SKILL AREAS" />
               <Stat value="∞" label="ALWAYS LEARNING" />
@@ -304,11 +303,9 @@ export default function PortfolioHero({
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="min-w-0 border-r border-cyan-100/10 pr-2 last:border-r-0">
-      <p className="text-xl font-black text-white sm:text-2xl">{value}</p>
-      <p className="mt-1 text-[8px] font-bold leading-tight tracking-[0.14em] text-cyan-100/45 sm:text-[9px]">
-        {label}
-      </p>
+    <div className="min-w-0 border-r border-[var(--border)] pr-2 last:border-r-0">
+      <p className="stat-value">{value}</p>
+      <p className="stat-label">{label}</p>
     </div>
   );
 }
@@ -328,7 +325,7 @@ function SocialIconLink({
       target={icon === "email" ? undefined : "_blank"}
       rel={icon === "email" ? undefined : "noopener noreferrer"}
       aria-label={label}
-      className="grid h-10 w-10 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+      className="icon-button hero-social-link"
     >
       {icon === "linkedin" ? (
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">

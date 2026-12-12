@@ -97,9 +97,9 @@ export default function ExperienceSection() {
       />
 
       <div ref={timelineRef} className="relative">
-        <div aria-hidden="true" className="absolute bottom-6 left-[19px] top-6 w-px bg-cyan-100/10 md:left-1/2">
+        <div aria-hidden="true" className="timeline-track absolute bottom-6 left-[19px] top-6 w-px md:left-1/2">
           <div
-            className="absolute left-0 top-0 w-full rounded-full bg-gradient-to-b from-cyan-300 via-cyan-400 to-fuchsia-400 shadow-[0_0_14px_rgba(34,211,238,0.55)]"
+            className="timeline-progress absolute left-0 top-0 w-full"
             style={{ height: `${progress * 100}%` }}
           />
         </div>
@@ -156,24 +156,23 @@ function ExperienceTimelineItem({
   return (
     <li
       ref={itemRef}
-      className={`relative grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-4 transition-all duration-700 ease-out md:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] md:gap-x-5 ${
-        isVisible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-      } motion-reduce:translate-y-0 motion-reduce:transition-none`}
-      style={{ transitionDelay: `${index * 100}ms` }}
+      className={`relative grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-4 transition-opacity duration-200 md:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] md:gap-x-5 ${
+        isVisible ? "opacity-100" : "opacity-0"
+      } motion-reduce:transition-none`}
     >
       <article
-        className={`col-start-2 row-start-1 rounded-[20px] border border-cyan-100/10 bg-[#080b14]/80 p-5 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-cyan-300/35 hover:shadow-[0_14px_40px_rgba(34,211,238,0.12),0_0_26px_rgba(232,121,249,0.08)] sm:p-6 ${
+        className={`surface-card col-start-2 row-start-1 p-5 sm:p-6 ${
           isLeft ? "md:col-start-1" : "md:col-start-3"
-        } motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
+        }`}
       >
-        <time className="mb-3 block text-xs font-bold tracking-wider text-cyan-300 md:hidden">
+        <time className="mono-label mb-3 block md:hidden">
           {entry.dates}
         </time>
 
-        <h3 className="text-base font-bold leading-snug text-white sm:text-lg">{entry.role}</h3>
+        <h3 className="text-base font-medium leading-snug sm:text-lg">{entry.role}</h3>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="text-sm font-semibold text-cyan-300">{entry.company}</p>
-          <p className="inline-flex items-center gap-1 text-xs text-cyan-100/55">
+          <p className="text-sm font-medium">{entry.company}</p>
+          <p className="inline-flex items-center gap-1 text-xs text-muted">
             <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
             {entry.location}
           </p>
@@ -181,8 +180,8 @@ function ExperienceTimelineItem({
 
         <ul className="mt-4 space-y-2">
           {entry.highlights.map(highlight => (
-            <li key={highlight} className="flex items-start gap-2 text-xs leading-relaxed text-cyan-100/70 sm:text-sm">
-              <span aria-hidden="true" className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" />
+            <li key={highlight} className="flex items-start gap-2 text-sm leading-relaxed text-muted">
+              <span aria-hidden="true" className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--text-secondary)]" />
               <span>{highlight}</span>
             </li>
           ))}
@@ -192,7 +191,7 @@ function ExperienceTimelineItem({
           {entry.technologies.map(technology => (
             <li
               key={technology}
-              className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-2.5 py-1 text-[10px] text-cyan-100/75"
+              className="tag"
             >
               {technology}
             </li>
@@ -201,14 +200,14 @@ function ExperienceTimelineItem({
       </article>
 
       <div className="z-10 col-start-1 row-start-1 flex justify-center md:col-start-2">
-        <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-[#14a344]">
+        <div className="z-10 col-start-1 row-start-1 grid h-12 w-12 place-items-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--text-primary)] md:col-start-2">
           <ExperienceLogo />
         </div>
       </div>
 
       <time
         aria-hidden="true"
-        className={`hidden text-sm font-bold tracking-wide text-cyan-100/70 md:row-start-1 md:block ${
+        className={`hidden text-sm font-medium text-muted md:row-start-1 md:block ${
           isLeft ? "md:col-start-3 md:pl-3" : "md:col-start-1 md:pr-3 md:text-right"
         }`}
       >

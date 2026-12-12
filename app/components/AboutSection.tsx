@@ -1,104 +1,45 @@
-"use client";
-
 import Image from "next/image";
-import { BookOpen, Route, Target } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
-
-const aboutCards = [
-  {
-    title: "My Path",
-    description:
-      "I started in information systems development, building web applications. That made me want to understand how to protect them, which led me to cybersecurity.",
-    icon: Route,
-  },
-  {
-    title: "How I Learn",
-    description:
-      "By doing: I build projects, follow Cisco and Coursera courses, and practise what I learn step by step.",
-    icon: BookOpen,
-  },
-  {
-    title: "My Goal",
-    description:
-      "To become a SOC Analyst and work on the Blue Team side: watching, detecting and responding.",
-    icon: Target,
-  },
-];
+import { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 
 export default function AboutSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [hasEntered, setHasEntered] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    if (!("IntersectionObserver" in window)) {
-      setHasEntered(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) {
-        setHasEntered(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.15 });
-
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section
-      id="philosophy"
-      ref={sectionRef}
-      className={SECTION_WRAPPER_CLASS}
-    >
-      <div
-        className={`transition-opacity duration-700 ease-out motion-reduce:transition-none ${
-          hasEntered ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <SectionHeader
-          title="About Me"
-          subtitle="From building applications to securing them."
-        />
+    <section id="philosophy" className={SECTION_WRAPPER_CLASS}>
+      <header className="section-header">
+        <h2 className="section-title">About Me</h2>
+      </header>
 
-        <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div className="self-center rounded-[24px] bg-gradient-to-br from-cyan-300/80 via-cyan-500/25 to-fuchsia-400/80 p-[1.5px] shadow-[0_0_30px_rgba(34,211,238,0.12),0_0_34px_rgba(232,121,249,0.1)]">
-            <div className="overflow-hidden rounded-[22px] bg-[#080b14] p-2">
-              <Image
-                src="/me.png"
-                alt="Mohamed Lehdhane"
-                width={2136}
-                height={2320}
-                sizes="(min-width: 1024px) 40vw, (min-width: 640px) 60vw, 100vw"
-                className="h-auto w-full rounded-[16px] object-contain"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 lg:grid-rows-3">
-            {aboutCards.map(({ title, description, icon: Icon }) => (
-              <article
-                key={title}
-                className="group flex items-start gap-4 rounded-[20px] border border-cyan-100/10 bg-[#0a0a1a]/85 p-5 shadow-[0_12px_36px_rgba(0,0,0,0.28)] backdrop-blur-sm transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-fuchsia-400/50 hover:shadow-[0_0_30px_rgba(34,211,238,0.14),0_0_38px_rgba(232,121,249,0.12)] motion-reduce:transition-none"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-cyan-300/20 bg-cyan-400/10 text-cyan-200">
-                  <Icon aria-hidden="true" className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="text-lg font-bold text-white">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-cyan-100/70">
-                    {description}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+      <div className="about-layout">
+        <div className="about-photo">
+          <Image
+            src="/me.png"
+            alt="Mohamed Lehdhane"
+            fill
+            sizes="(min-width: 640px) and (hover: hover) and (pointer: fine) 40vw, 100vw"
+            className="object-cover"
+          />
         </div>
+
+        <article className="about-copy-card">
+          <p>
+            I&apos;m <strong>Mohamed LEHDHANE</strong>, a Cybersecurity &amp; Digital Trust
+            engineering student at ENSAJ. I&apos;m focused on cybersecurity and network
+            defense, building on a background in software development. Developing
+            SafeFlow HSE taught me to think about authentication with JWT, role-based
+            access control and data integrity from the application side.
+          </p>
+          <p>
+            On the network side, I work with TCP/IP, VLANs, routing and switching,
+            using Cisco Packet Tracer to design and test topologies. I use Wireshark
+            to analyze network traffic, Nmap to discover hosts, open ports and
+            services, and Linux as my working environment.
+          </p>
+          <p>
+            My goal is to join a SOC team as an analyst on the Blue Team side, where
+            I can monitor security events, investigate alerts and support incident
+            response. I&apos;m also interested in cloud security and how to protect
+            modern infrastructures.
+          </p>
+        </article>
       </div>
     </section>
   );

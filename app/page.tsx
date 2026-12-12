@@ -115,20 +115,15 @@ const CERTIFICATIONS: readonly CertificationCardData[] = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#050510] text-cyan-50 font-mono selection:bg-fuchsia-500/30 selection:text-fuchsia-200 overflow-x-hidden">
-      {/* Grid Background */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1a1a2e_1px,transparent_1px),linear-gradient(to_bottom,#1a1a2e_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20" />
-        <div className="absolute bottom-0 left-0 right-0 h-[50vh] bg-gradient-to-t from-fuchsia-900/20 to-transparent opacity-30" />
-      </div>
-
+    <div className="page-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <PortfolioHero
         links={LINKS}
         projectCount={PROJECTS.length}
         skillAreaCount={SKILLS.length}
       />
 
-      <main className="relative z-10 pb-20">
+      <main id="main-content" className="pb-20">
         <Container>
           <AboutSection />
         </Container>
@@ -149,7 +144,7 @@ export default function Home() {
               subtitle="Selected projects in HSE and web application management."
             />
 
-            <div className="grid grid-cols-1 items-stretch gap-8 auto-rows-fr md:grid-cols-2">
+            <div className="grid grid-cols-1 items-stretch gap-6 auto-rows-fr md:grid-cols-2">
               {PROJECTS.map((project, index) => (
                 <ProjectCard key={project.title} project={project} startDelayMs={index * 350} />
               ))}
@@ -172,16 +167,16 @@ export default function Home() {
               title="Interests"
               subtitle="Topics I explore through hands-on learning and practice."
             />
-            <div className="grid grid-cols-2 gap-6 md:grid-cols-3 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
               {INTERESTS.map(({ name, icon: Icon }) => (
                 <article
                   key={name}
-                  className="group flex min-h-40 flex-col items-center justify-center rounded-2xl border border-cyan-100/10 bg-[#080b14]/75 p-4 text-center shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1.5 hover:border-fuchsia-300/40 hover:shadow-[0_12px_34px_rgba(34,211,238,0.12),0_0_24px_rgba(232,121,249,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="surface-card flex min-h-40 flex-col items-center justify-center p-5 text-center"
                 >
-                  <div className="mb-4 flex h-12 items-center justify-center transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-                    <Icon aria-hidden="true" className="h-10 w-10 text-cyan-300" strokeWidth={1.7} />
+                  <div className="mb-4 flex h-12 items-center justify-center">
+                    <Icon aria-hidden="true" className="skill-icon h-10 w-10" strokeWidth={1.7} />
                   </div>
-                  <h3 className="flex min-h-10 items-center justify-center text-sm font-bold leading-tight text-cyan-50">
+                  <h3 className="flex min-h-10 items-center justify-center text-sm font-medium leading-tight">
                     {name}
                   </h3>
                 </article>
@@ -197,22 +192,27 @@ export default function Home() {
               title="Contact"
               subtitle="Interested in cybersecurity, networking, or one of my projects? Feel free to get in touch."
             />
-            <div className="flex flex-col items-center gap-6 text-center">
-              <a 
-                href={`mailto:${LINKS.email}`} 
-                className="inline-flex items-center justify-center rounded-full border border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-4 py-2 text-[10px] font-bold tracking-wide text-[#050510] shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
-              >
-                EMAIL ME
+            <div className="flex flex-col items-start gap-5">
+              <a href={`mailto:${LINKS.email}`} className="button-primary">
+                Email me
               </a>
-              <div className="flex items-center gap-8 pt-4">
-                <SocialLink href={LINKS.github} label="GITHUB" />
-                <SocialLink href={LINKS.linkedin} label="LINKEDIN" />
+              <div className="flex flex-wrap items-center gap-3">
+                <SocialLink href={LINKS.github} label="GitHub" />
+                <SocialLink href={LINKS.linkedin} label="LinkedIn" />
               </div>
             </div>
           </section>
         </Container>
       </main>
 
+      <footer className="border-t border-[var(--border)] py-7">
+        <Container className="flex flex-col gap-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+          <span>© 2026 Mohamed Lehdhane</span>
+          <a className="transition-colors hover:text-[var(--text-primary)]" href="#top">
+            Back to top
+          </a>
+        </Container>
+      </footer>
     </div>
   );
 }
@@ -223,7 +223,7 @@ function SocialLink({ href, label }: { href: string, label: string }) {
       href={href} 
       target="_blank" 
       rel="noopener noreferrer"
-      className="inline-flex items-center justify-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 px-4 py-2 text-[10px] font-bold tracking-wide text-cyan-100/70 transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+      className="button-secondary"
     >
       {label}
     </a>

@@ -13,8 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GitFolio - Developer Portfolio Template",
-  description: "Minimal and modern developer portfolio template built with Next.js and Tailwind CSS.",
+  title: "Mohamed Lehdhane | Cybersecurity & Digital Trust Engineering Student",
+  description:
+    "Portfolio of Mohamed Lehdhane, a cybersecurity and digital trust engineering student focused on network security, cyber defense, and secure software.",
+  openGraph: {
+    title: "Mohamed Lehdhane | Cybersecurity & Digital Trust",
+    description:
+      "Explore Mohamed Lehdhane's cybersecurity, software engineering, and network security work.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

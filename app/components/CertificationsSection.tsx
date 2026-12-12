@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { PointerEvent } from "react";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 
 export type CertificationCardData = {
@@ -25,11 +24,25 @@ export default function CertificationsSection({
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isHoveringCard, setIsHoveringCard] = useState(false);
+  const [isFocusedInCarousel, setIsFocusedInCarousel] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
+  const [loopWidth, setLoopWidth] = useState(0);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setPortalRoot(document.body);
+  }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(query.matches);
+
+    updatePreference();
+    query.addEventListener("change", updatePreference);
+    return () => query.removeEventListener("change", updatePreference);
   }, []);
 
   const updateScrollState = useCallback(() => {
@@ -43,11 +56,18 @@ export default function CertificationsSection({
   useEffect(() => {
     const viewport = viewportRef.current;
     const track = trackRef.current;
-    if (!viewport || !track) return;
+    const firstSet = track?.firstElementChild;
+    if (!viewport || !track || !firstSet) return;
 
-    updateScrollState();
+    const updateMeasurements = () => {
+      updateScrollState();
+      const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+      setLoopWidth(firstSet.getBoundingClientRect().width + gap);
+    };
+
+    updateMeasurements();
     viewport.addEventListener("scroll", updateScrollState, { passive: true });
-    const observer = new ResizeObserver(updateScrollState);
+    const observer = new ResizeObserver(updateMeasurements);
     observer.observe(viewport);
     observer.observe(track);
 
@@ -56,6 +76,30 @@ export default function CertificationsSection({
       observer.disconnect();
     };
   }, [certificates.length, updateScrollState]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (
+      !viewport ||
+      loopWidth === 0 ||
+      certificates.length < 2 ||
+      isPaused ||
+      isHoveringCard ||
+      isFocusedInCarousel ||
+      prefersReducedMotion
+    ) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      viewport.scrollLeft += 2.8;
+      if (viewport.scrollLeft >= loopWidth) {
+        viewport.scrollLeft -= loopWidth;
+      }
+    }, 80);
+
+    return () => window.clearInterval(interval);
+  }, [certificates.length, isFocusedInCarousel, isHoveringCard, isPaused, loopWidth, prefersReducedMotion]);
 
   useEffect(() => {
     if (!selectedCertificate) return;
@@ -100,36 +144,73 @@ export default function CertificationsSection({
           subtitle="Courses I've completed in cybersecurity, networking and programming."
         />
 
-        <div className="relative py-20">
-          <button
-            type="button"
-            aria-label="Previous certifications"
-            disabled={!canScrollPrev}
-            onClick={() => moveCertificates(-1)}
-            className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 shadow-lg backdrop-blur transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-cyan-100/15 disabled:hover:text-cyan-100/70"
-          >
-            <ChevronLeft aria-hidden="true" className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next certifications"
-            disabled={!canScrollNext}
-            onClick={() => moveCertificates(1)}
-            className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 shadow-lg backdrop-blur transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-cyan-100/15 disabled:hover:text-cyan-100/70"
-          >
-            <ChevronRight aria-hidden="true" className="h-5 w-5" />
-          </button>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="mono-label">
+              {isPaused || prefersReducedMotion ? "Carousel paused" : "Auto-scrolling"}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label={isPaused ? "Play certifications carousel" : "Pause certifications carousel"}
+                aria-pressed={isPaused || prefersReducedMotion}
+                disabled={prefersReducedMotion}
+                onClick={() => setIsPaused(paused => !paused)}
+                className="button-secondary gap-2"
+              >
+                {isPaused ? <Play aria-hidden="true" className="h-4 w-4" /> : <Pause aria-hidden="true" className="h-4 w-4" />}
+                {isPaused ? "Play" : prefersReducedMotion ? "Paused" : "Pause"}
+              </button>
+              <button
+                type="button"
+                aria-label="Previous certifications"
+                disabled={!canScrollPrev}
+                onClick={() => moveCertificates(-1)}
+                className="icon-button disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next certifications"
+                disabled={!canScrollNext}
+                onClick={() => moveCertificates(1)}
+                className="icon-button disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronRight aria-hidden="true" className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
           <div
             ref={viewportRef}
             className="certifications-scroll-viewport overflow-x-auto overflow-y-hidden"
+            role="region"
+            aria-label="Certifications carousel"
+            aria-roledescription="carousel"
+            onFocusCapture={() => setIsFocusedInCarousel(true)}
+            onBlurCapture={event => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setIsFocusedInCarousel(false);
+              }
+            }}
           >
-            <div ref={trackRef} className="flex w-max gap-6">
-              {certificates.map(certificate => (
-                <CertificateCard
-                  key={certificate.title}
-                  certificate={certificate}
-                  onPreview={() => setSelectedCertificate(certificate)}
-                />
+            <div ref={trackRef} className="flex w-max gap-5">
+              {[false, true].map(duplicate => (
+                <div
+                  key={duplicate ? "duplicate" : "original"}
+                  className="flex w-max gap-5"
+                  aria-hidden={duplicate || undefined}
+                  inert={duplicate}
+                >
+                  {certificates.map(certificate => (
+                    <CertificateCard
+                      key={`${duplicate ? "duplicate-" : ""}${certificate.title}`}
+                      certificate={certificate}
+                      onPreview={() => setSelectedCertificate(certificate)}
+                      onHoverChange={setIsHoveringCard}
+                    />
+                  ))}
+                </div>
               ))}
             </div>
           </div>
@@ -144,13 +225,13 @@ export default function CertificationsSection({
           onClick={event => {
             if (event.target === event.currentTarget) setSelectedCertificate(null);
           }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#02040b]/90 p-4 backdrop-blur-md"
+          className="certificate-overlay fixed inset-0 z-[100] flex items-center justify-center p-4"
         >
           <button
             type="button"
             aria-label="Close certificate preview"
             onClick={() => setSelectedCertificate(null)}
-            className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            className="icon-button absolute right-4 top-4 z-10"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
@@ -174,68 +255,25 @@ export default function CertificationsSection({
 function CertificateCard({
   certificate,
   onPreview,
+  onHoverChange,
 }: {
   certificate: CertificationCardData;
   onPreview: () => void;
+  onHoverChange: (hovering: boolean) => void;
 }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setPrefersReducedMotion(query.matches);
-
-    updatePreference();
-    query.addEventListener("change", updatePreference);
-    return () => query.removeEventListener("change", updatePreference);
-  }, []);
-
-  const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType === "mouse") {
-      setIsHovered(true);
-    }
-  };
-
-  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (
-      event.pointerType !== "mouse" ||
-      prefersReducedMotion ||
-      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
-    ) {
-      return;
-    }
-
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const horizontal = (event.clientX - bounds.left) / bounds.width;
-    const vertical = (event.clientY - bounds.top) / bounds.height;
-
-    setTilt({
-      x: (0.5 - vertical) * 12,
-      y: (horizontal - 0.5) * 12,
-    });
-  };
-
-  const handlePointerLeave = () => {
-    setIsHovered(false);
-    setTilt({ x: 0, y: 0 });
-  };
-
   return (
     <article
-      style={{
-        transform: `perspective(1200px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(${isHovered && !prefersReducedMotion ? 1.02 : 1})`,
+      onPointerEnter={event => {
+        if (event.pointerType === "mouse") onHoverChange(true);
       }}
-      onPointerEnter={handlePointerEnter}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="group flex h-[calc(58vw+118px)] max-h-[350px] w-[80vw] max-w-[340px] flex-none flex-col rounded-[20px] border border-cyan-100/10 bg-[#0a0a1a]/85 p-[10px] shadow-[0_12px_36px_rgba(0,0,0,0.28)] backdrop-blur-sm transition-[transform,border-color,box-shadow] duration-300 ease-out motion-reduce:transition-none hover:border-fuchsia-400/50 hover:shadow-[0_0_30px_rgba(34,211,238,0.14),0_0_38px_rgba(232,121,249,0.12)]"
+      onPointerLeave={() => onHoverChange(false)}
+      className="surface-card flex h-[350px] w-[80vw] max-w-[340px] flex-none flex-col p-3"
     >
       <button
         type="button"
         aria-label={`Open ${certificate.title} certificate preview`}
         onClick={onPreview}
-        className="group/media relative flex aspect-[69/50] w-full flex-none cursor-zoom-in overflow-hidden rounded-xl border border-cyan-400/15 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+        className="certificate-image-frame relative flex aspect-[69/50] w-full flex-none cursor-zoom-in overflow-hidden rounded-xl border border-[var(--border)]"
       >
         <Image
           src={certificate.image}
@@ -247,25 +285,25 @@ function CertificateCard({
         />
       </button>
 
-      <div className="flex flex-none flex-col items-center text-center">
-        <h3 className="mt-0.5 line-clamp-2 w-full text-[15px] font-bold leading-[18px] text-white">
+      <div className="flex min-h-0 flex-1 flex-col items-start">
+        <h3 className="mt-3 line-clamp-2 w-full text-sm font-medium leading-snug">
           {certificate.title}
         </h3>
 
-        <div className="mt-0.5 flex w-full flex-col items-center">
-          <span className="w-full break-words text-xs font-semibold text-cyan-300">
+        <div className="mt-2 flex w-full min-w-0 flex-col">
+          <span className="w-full break-words text-xs font-medium">
             {certificate.issuer}
           </span>
-          <time className="mt-0.5 text-xs text-slate-300/70">{certificate.date}</time>
+          <time className="mono-label mt-1">{certificate.date}</time>
         </div>
 
         <a
           href={certificate.url ?? certificate.pdf}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-0.5 w-full rounded-full border border-cyan-100/15 bg-[#080b14]/75 px-4 py-2 text-center text-xs font-bold text-cyan-100/70 transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="button-secondary mt-auto w-full"
         >
-          SEE CREDENTIAL <span aria-hidden="true">↗</span>
+          View credential <span aria-hidden="true" className="ml-1">↗</span>
         </a>
       </div>
     </article>

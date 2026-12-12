@@ -94,9 +94,9 @@ export default function EducationSection() {
       />
 
       <div ref={timelineRef} className="relative">
-        <div aria-hidden="true" className="absolute bottom-6 left-[19px] top-6 w-px bg-cyan-100/10 md:left-1/2">
+        <div aria-hidden="true" className="timeline-track absolute bottom-6 left-[19px] top-6 w-px md:left-1/2">
           <div
-            className="absolute left-0 top-0 w-full rounded-full bg-gradient-to-b from-cyan-300 via-cyan-400 to-fuchsia-400 shadow-[0_0_14px_rgba(34,211,238,0.55)]"
+            className="timeline-progress absolute left-0 top-0 w-full"
             style={{ height: `${progress * 100}%` }}
           />
         </div>
@@ -153,39 +153,38 @@ function EducationTimelineItem({
   return (
     <li
       ref={itemRef}
-      className={`relative grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-4 transition-all duration-700 ease-out md:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] md:gap-x-5 ${
-        isVisible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-      } motion-reduce:translate-y-0 motion-reduce:transition-none`}
-      style={{ transitionDelay: `${index * 100}ms` }}
+      className={`relative grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-4 transition-opacity duration-200 md:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] md:gap-x-5 ${
+        isVisible ? "opacity-100" : "opacity-0"
+      } motion-reduce:transition-none`}
     >
       <article
-        className={`col-start-2 row-start-1 rounded-[20px] border border-cyan-100/10 bg-[#080b14]/80 p-5 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-cyan-300/35 hover:shadow-[0_14px_40px_rgba(34,211,238,0.12),0_0_26px_rgba(232,121,249,0.08)] sm:p-6 ${
+        className={`surface-card col-start-2 row-start-1 p-5 sm:p-6 ${
           isLeft ? "md:col-start-1" : "md:col-start-3"
-        } motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
+        }`}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold tracking-wider text-cyan-300">{entry.dates}</span>
-          <span className="text-[10px] font-bold tracking-widest text-cyan-100/40">
+          <span className="mono-label">{entry.dates}</span>
+          <span className="mono-label">
             #{String(index + 1).padStart(2, "0")}
           </span>
         </div>
 
         {entry.status && (
-          <span className="mb-3 inline-flex rounded-full border border-fuchsia-300/25 bg-fuchsia-400/10 px-3 py-1 text-[9px] font-bold tracking-[0.16em] text-fuchsia-200">
+          <span className="tag mb-3">
             {entry.status}
           </span>
         )}
 
-        <h3 className="text-base font-bold leading-snug text-white sm:text-lg">{entry.degree}</h3>
-        <p className="mt-2 text-sm font-semibold leading-relaxed text-cyan-300">{entry.school}</p>
-        <p className="mt-3 text-xs leading-relaxed text-cyan-100/60 sm:text-sm">{entry.description}</p>
+        <h3 className="text-base font-medium leading-snug sm:text-lg">{entry.degree}</h3>
+        <p className="mt-2 text-sm font-medium leading-relaxed">{entry.school}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{entry.description}</p>
 
         {entry.tags.length > 0 && (
           <ul aria-label="Related skills" className="mt-4 flex flex-wrap gap-2">
             {entry.tags.map(tag => (
               <li
                 key={tag}
-                className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-2.5 py-1 text-[10px] text-cyan-100/75"
+                className="tag"
               >
                 {tag}
               </li>
@@ -195,14 +194,14 @@ function EducationTimelineItem({
       </article>
 
       <div className="z-10 col-start-1 row-start-1 flex justify-center md:col-start-2">
-        <div className="grid h-12 w-12 place-items-center rounded-full border border-cyan-300/40 bg-white shadow-[0_0_20px_rgba(34,211,238,0.28)] ring-4 ring-[#050510]">
+        <div className="education-logo grid h-12 w-12 place-items-center rounded-full border border-[var(--border)]">
           <EducationLogo entry={entry} />
         </div>
       </div>
 
       <p
         aria-hidden="true"
-        className={`hidden text-sm font-bold tracking-wide text-cyan-100/70 md:row-start-1 md:block ${
+        className={`hidden text-sm font-medium text-muted md:row-start-1 md:block ${
           isLeft ? "md:col-start-3 md:pl-3" : "md:col-start-1 md:pr-3 md:text-right"
         }`}
       >
@@ -220,7 +219,7 @@ function EducationLogo({ entry }: { entry: EducationEntry }) {
       <span
         role="img"
         aria-label={`${entry.abbreviation} logo unavailable`}
-        className="text-[9px] font-black tracking-tight text-[#07101e]"
+        className="mono-label text-[9px]"
       >
         {entry.abbreviation}
       </span>

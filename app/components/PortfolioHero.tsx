@@ -36,6 +36,7 @@ export default function PortfolioHero({
   const [typedRole, setTypedRole] = useState(roles[0]);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const desktopNavRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let animationFrame = 0;
@@ -167,6 +168,42 @@ export default function PortfolioHero({
     return () => desktopQuery.removeEventListener("change", closeOnDesktop);
   }, []);
 
+  useEffect(() => {
+    const nav = desktopNavRef.current;
+    if (!nav) return;
+
+    const updateIndicator = () => {
+      if (nav.getClientRects().length === 0) return;
+
+      const activeLink = nav.querySelector<HTMLAnchorElement>(
+        ".nav-link-active",
+      );
+      if (!activeLink) {
+        nav.style.setProperty("--nav-underline-width", "0px");
+        return;
+      }
+
+      const navBounds = nav.getBoundingClientRect();
+      const linkBounds = activeLink.getBoundingClientRect();
+      const linkStyle = window.getComputedStyle(activeLink);
+      const paddingLeft = Number.parseFloat(linkStyle.paddingLeft);
+      const paddingRight = Number.parseFloat(linkStyle.paddingRight);
+
+      nav.style.setProperty(
+        "--nav-underline-x",
+        `${linkBounds.left - navBounds.left + paddingLeft}px`,
+      );
+      nav.style.setProperty(
+        "--nav-underline-width",
+        `${linkBounds.width - paddingLeft - paddingRight}px`,
+      );
+    };
+
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [activeSection]);
+
   const navLinkClass = (sectionId: string) =>
     `nav-link ${activeSection === sectionId ? "nav-link-active" : ""}`;
 
@@ -185,7 +222,7 @@ export default function PortfolioHero({
             </span>
           </a>
 
-          <div className="desktop-nav nav-panel items-center">
+          <div ref={desktopNavRef} className="desktop-nav nav-panel items-center">
             {navigationItems.map(item => (
               <a
                 key={item.id}
@@ -196,6 +233,7 @@ export default function PortfolioHero({
                 {item.label}
               </a>
             ))}
+            <span className="nav-underline" aria-hidden="true" />
           </div>
 
           <a href="#contact" className="button-primary nav-cta">
@@ -246,28 +284,30 @@ export default function PortfolioHero({
           className="hero-content grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:gap-16"
         >
           <div className="order-1 max-w-3xl">
-            <p className="mono-label mb-5">Hello, I&apos;m</p>
+            <p className="mono-label hero-sequence hero-sequence-1 mb-5">
+              Hello, I&apos;m
+            </p>
 
-            <h1 className="hero-title">
+            <h1 className="hero-title hero-sequence hero-sequence-2">
               <span className="block">Mohamed</span>
               <span className="mt-2 block">Lehdhane</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base font-medium leading-relaxed sm:text-lg">
+            <p className="hero-sequence hero-sequence-3 mt-5 max-w-xl text-base font-medium leading-relaxed sm:text-lg">
               Cybersecurity &amp; Digital Trust Engineering Student <span className="text-muted">|</span> ENSAJ
             </p>
 
-            <div className="mt-4 flex min-h-7 items-center gap-3 text-sm font-medium sm:text-base">
+            <div className="hero-sequence hero-sequence-4 mt-4 flex min-h-7 items-center gap-3 text-sm font-medium sm:text-base">
               <span className="mono-label">Focus</span>
               <span>{typedRole}</span>
               <span aria-hidden="true" className="h-5 w-px bg-[var(--text-secondary)]" />
             </div>
 
-            <p className="hero-copy mt-4">
+            <p className="hero-copy hero-sequence hero-sequence-5 mt-4">
               Passionate about network security, cyber defense, and building secure digital environments.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="hero-sequence-actions mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="/Mohamed_LEHDHANE_CV%20FINAL.pdf"
                 download="Mohamed_LEHDHANE_CV_FINAL.pdf"

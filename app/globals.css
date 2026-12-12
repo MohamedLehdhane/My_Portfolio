@@ -127,6 +127,25 @@ button {
   line-height: 1.75;
 }
 
+.hero-sequence {
+  animation: hero-enter 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-sequence-1 { animation-delay: 0ms; }
+.hero-sequence-2 { animation-delay: 90ms; }
+.hero-sequence-3 { animation-delay: 180ms; }
+.hero-sequence-4 { animation-delay: 270ms; }
+.hero-sequence-5 { animation-delay: 360ms; }
+
+.hero-sequence-actions > * {
+  animation: hero-enter 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-sequence-actions > :nth-child(1) { animation-delay: 450ms; }
+.hero-sequence-actions > :nth-child(2) { animation-delay: 520ms; }
+.hero-sequence-actions > :nth-child(3) { animation-delay: 590ms; }
+.hero-sequence-actions > :nth-child(4) { animation-delay: 660ms; }
+
 .navbar {
   position: fixed;
   inset: 0 0 auto;
@@ -156,22 +175,8 @@ button {
   transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease;
 }
 
-.nav-link:hover {
-  color: var(--text-primary);
-}
-
 .nav-link-active {
   color: var(--text-primary);
-}
-
-.nav-link-active::after {
-  position: absolute;
-  right: 0.7rem;
-  bottom: 0.2rem;
-  left: 0.7rem;
-  height: 1px;
-  background: var(--text-primary);
-  content: "";
 }
 
 .nav-panel {
@@ -181,7 +186,20 @@ button {
 }
 
 .desktop-nav {
+  position: relative;
   display: none;
+}
+
+.nav-underline {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 0;
+  width: var(--nav-underline-width, 0px);
+  height: 1px;
+  background: var(--text-primary);
+  pointer-events: none;
+  transform: translateX(var(--nav-underline-x, 0px));
+  transition: width 300ms ease, transform 300ms ease;
 }
 
 .menu-toggle {
@@ -208,7 +226,7 @@ button {
   pointer-events: none;
   transform: translateY(-0.5rem);
   visibility: hidden;
-  transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+  transition: opacity 240ms ease, transform 240ms ease, visibility 0s linear 240ms;
 }
 
 .mobile-nav.is-open {
@@ -216,7 +234,7 @@ button {
   pointer-events: auto;
   transform: translateY(0);
   visibility: visible;
-  transition: opacity 180ms ease, transform 180ms ease, visibility 0s;
+  transition: opacity 240ms ease, transform 240ms ease, visibility 0s;
 }
 
 .mobile-nav .nav-link {
@@ -228,8 +246,13 @@ button {
 }
 
 .mobile-nav .nav-link-active::after {
+  position: absolute;
   right: 1rem;
+  bottom: 0.2rem;
   left: 1rem;
+  height: 1px;
+  background: var(--text-primary);
+  content: "";
 }
 
 .brand-mark {
@@ -291,16 +314,30 @@ button {
 }
 
 .surface-card {
+  position: relative;
+  isolation: isolate;
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--surface-card);
-  transition: transform 200ms ease, border-color 200ms ease;
+  transition: transform 250ms ease, border-color 250ms ease;
 }
 
-.surface-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--border), var(--text-primary) 28%);
+.surface-card::before,
+.about-copy-card::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    rgb(255 255 255 / 10%),
+    transparent 78%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease;
 }
 
 .tag {
@@ -326,7 +363,7 @@ button {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
-  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 200ms ease;
+  transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease, transform 250ms ease;
 }
 
 .button-primary {
@@ -337,24 +374,11 @@ button {
   color: var(--background);
 }
 
-.button-primary:hover {
-  transform: translateY(-2px);
-  background: var(--text-secondary);
-  border-color: var(--text-secondary);
-}
-
 .button-secondary {
   min-height: 2.75rem;
   padding: 0.65rem 1.1rem;
   background: var(--surface-secondary);
   color: var(--text-primary);
-}
-
-.button-secondary:hover,
-.icon-button:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--border), var(--text-primary) 38%);
-  background: var(--surface-card);
 }
 
 .icon-button {
@@ -411,6 +435,8 @@ button {
 }
 
 .about-copy-card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   height: auto;
   min-width: 0;
@@ -422,6 +448,7 @@ button {
   border-radius: 1rem;
   background: var(--surface-card);
   color: var(--text-secondary);
+  transition: transform 250ms ease, border-color 250ms ease;
 }
 
 .about-copy-card p {
@@ -444,7 +471,118 @@ button {
 }
 
 .timeline-progress {
-  background: var(--text-secondary);
+  background: var(--text-primary);
+  transform-origin: top;
+  will-change: transform;
+}
+
+.timeline-logo {
+  position: relative;
+  transform-origin: center;
+  transition:
+    opacity 300ms ease,
+    filter 300ms ease,
+    transform 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.timeline-logo::before,
+.timeline-logo::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.timeline-logo::before {
+  z-index: 1;
+  border: 1px solid rgb(255 255 255 / 75%);
+}
+
+.timeline-logo::after {
+  z-index: 2;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgb(255 255 255 / 48%) 50%,
+    transparent 80%
+  );
+}
+
+.motion-ready .timeline-logo {
+  opacity: 0.4;
+  filter: grayscale(1);
+  transform: scale(0.9);
+}
+
+.timeline-logo.is-active {
+  opacity: 1;
+  filter: none;
+  transform: scale(1);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 22%),
+    0 0 18px rgb(255 255 255 / 24%);
+  animation: timeline-mark-arrive 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.timeline-logo.is-active::before {
+  animation: timeline-ring 500ms ease-out both;
+}
+
+.timeline-logo.is-active::after {
+  animation: timeline-sweep 500ms ease-out both;
+}
+
+.timeline-card {
+  transition: border-color 250ms ease;
+}
+
+.timeline-card-active {
+  border-color: color-mix(in srgb, var(--border), var(--text-primary) 42%);
+}
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 2px;
+  pointer-events: none;
+}
+
+.scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--text-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.footer-back-link {
+  transition: color 200ms ease;
+}
+
+.motion-ready .section-title:not([data-revealed]),
+.motion-ready .surface-card:not([data-revealed]),
+.motion-ready .about-copy-card:not([data-revealed]) {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+}
+
+.motion-ready .section-title,
+.motion-ready .surface-card,
+.motion-ready .about-copy-card {
+  transition:
+    opacity 500ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 250ms ease;
+}
+
+.project-media img {
+  transition: transform 300ms ease;
 }
 
 .education-logo {
@@ -482,6 +620,95 @@ button {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes timeline-mark-arrive {
+  from { transform: scale(0.9); }
+  65% { transform: scale(1.1); }
+  to { transform: scale(1); }
+}
+
+@keyframes timeline-ring {
+  from { opacity: 0.7; transform: scale(0.88); }
+  to { opacity: 0; transform: scale(1.65); }
+}
+
+@keyframes timeline-sweep {
+  0% { opacity: 0; transform: translateX(-130%); }
+  25% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateX(130%); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+
+  .surface-card:hover,
+  .about-copy-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--border), var(--text-primary) 38%);
+  }
+
+  .surface-card:hover::before,
+  .about-copy-card:hover::before {
+    opacity: 1;
+  }
+
+  .button-primary:hover {
+    transform: translateY(-2px);
+    border-color: var(--border);
+    background: var(--background);
+    color: var(--text-primary);
+  }
+
+  .button-secondary:hover,
+  .icon-button:hover {
+    transform: translateY(-2px);
+    border-color: var(--text-primary);
+    background: var(--text-primary);
+    color: var(--background);
+  }
+
+  .button-primary svg,
+  .button-secondary svg,
+  .button-secondary [aria-hidden="true"],
+  .icon-button svg {
+    transition: transform 200ms ease;
+  }
+
+  .button-primary:hover svg,
+  .button-secondary:hover svg,
+  .button-secondary:hover [aria-hidden="true"] {
+    transform: translateX(2px);
+  }
+
+  .icon-button[aria-label^="Previous"]:hover svg {
+    transform: translateX(-2px);
+  }
+
+  .icon-button[aria-label^="Next"]:hover svg {
+    transform: translateX(2px);
+  }
+
+  .surface-card:hover .project-media img {
+    transform: scale(1.03);
+  }
+
+  .footer-back-link:hover {
+    color: var(--text-primary);
+  }
 }
 
 @media (max-width: 639px) {
@@ -614,8 +841,27 @@ button {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+  .motion-ready .section-title:not([data-revealed]),
+  .motion-ready .surface-card:not([data-revealed]),
+  .motion-ready .about-copy-card:not([data-revealed]) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .timeline-logo,
+  .motion-ready .timeline-logo {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .scroll-progress {
+    display: none;
   }
 }

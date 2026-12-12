@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
+import { useTimelineProgress } from "./useTimelineProgress";
 
 type EducationEntry = {
   dates: string;
@@ -52,39 +53,10 @@ const EDUCATION: EducationEntry[] = [
 
 export default function EducationSection() {
   const timelineRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const timeline = timelineRef.current;
-    if (!timeline) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setProgress(1);
-      return;
-    }
-
-    let animationFrame = 0;
-    const updateProgress = () => {
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      animationFrame = window.requestAnimationFrame(() => {
-        const bounds = timeline.getBoundingClientRect();
-        const nextProgress = Math.max(
-          0,
-          Math.min(1, (window.innerHeight * 0.72 - bounds.top) / bounds.height),
-        );
-        setProgress(current => Math.abs(current - nextProgress) < 0.005 ? current : nextProgress);
-      });
-    };
-
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-    };
-  }, []);
+  const { progress, activeIndex } = useTimelineProgress(
+    timelineRef,
+    EDUCATION.length,
+  );
 
   return (
     <section id="education" className={SECTION_WRAPPER_CLASS}>
@@ -97,7 +69,7 @@ export default function EducationSection() {
         <div aria-hidden="true" className="timeline-track absolute bottom-6 left-[19px] top-6 w-px md:left-1/2">
           <div
             className="timeline-progress absolute left-0 top-0 w-full"
-            style={{ height: `${progress * 100}%` }}
+            style={{ transform: `scaleY(${progress})` }}
           />
         </div>
         <ol className="relative grid gap-y-10 md:gap-y-14">
@@ -106,6 +78,7 @@ export default function EducationSection() {
               key={entry.dates}
               entry={entry}
               index={index}
+              isActive={index <= activeIndex}
             />
           ))}
         </ol>
@@ -117,48 +90,22 @@ export default function EducationSection() {
 function EducationTimelineItem({
   entry,
   index,
+  isActive,
 }: {
   entry: EducationEntry;
   index: number;
+  isActive: boolean;
 }) {
-  const itemRef = useRef<HTMLLIElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
   const isLeft = index % 2 === 0;
-
-  useEffect(() => {
-    const item = itemRef.current;
-    if (!item) return;
-
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !("IntersectionObserver" in window)
-    ) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([observation]) => {
-        if (observation.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    observer.observe(item);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <li
-      ref={itemRef}
-      className={`relative grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-4 transition-opacity duration-200 md:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] md:gap-x-5 ${
-        isVisible ? "opacity-100" : "opacity-0"
-      } motion-reduce:transition-none`}
+      className="relative grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] md:gap-x-5"
     >
       <article
-        className={`surface-card col-start-2 row-start-1 p-5 sm:p-6 ${
+        className={`surface-card timeline-card col-start-2 row-start-1 p-5 sm:p-6 ${
+          isActive ? "timeline-card-active" : ""
+        } ${
           isLeft ? "md:col-start-1" : "md:col-start-3"
         }`}
       >
@@ -194,7 +141,12 @@ function EducationTimelineItem({
       </article>
 
       <div className="z-10 col-start-1 row-start-1 flex justify-center md:col-start-2">
-        <div className="education-logo grid h-12 w-12 place-items-center rounded-full border border-[var(--border)]">
+        <div
+          data-timeline-marker
+          className={`education-logo timeline-logo grid h-12 w-12 place-items-center rounded-full border border-[var(--border)] ${
+            isActive ? "is-active" : ""
+          }`}
+        >
           <EducationLogo entry={entry} />
         </div>
       </div>

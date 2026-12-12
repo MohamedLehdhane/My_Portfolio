@@ -148,7 +148,7 @@ export default function ProjectCard({
       className="surface-card flex h-full min-w-0 flex-col"
     >
       <div className="p-4">
-        <div className="group/media relative aspect-[16/10] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]">
+        <div className="project-media group/media relative aspect-[16/10] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]">
           {project.video ? (
             <video
               src={project.video}

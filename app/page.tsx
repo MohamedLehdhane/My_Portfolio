@@ -7,6 +7,7 @@ import ExperienceSection from "./components/ExperienceSection";
 import CertificationsSection from "./components/CertificationsSection";
 import type { CertificationCardData } from "./components/CertificationsSection";
 import AboutSection from "./components/AboutSection";
+import MotionEffects from "./components/MotionEffects";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./components/SectionHeader";
 import Container from "./components/Container";
 import { Cloud, Network, Radar, Shield, ShieldCheck } from "lucide-react";
@@ -116,6 +117,7 @@ const CERTIFICATIONS: readonly CertificationCardData[] = [
 export default function Home() {
   return (
     <div className="page-shell">
+      <MotionEffects />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <PortfolioHero
         links={LINKS}
@@ -208,7 +210,7 @@ export default function Home() {
       <footer className="border-t border-[var(--border)] py-7">
         <Container className="flex flex-col gap-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 Mohamed Lehdhane</span>
-          <a className="transition-colors hover:text-[var(--text-primary)]" href="#top">
+          <a className="footer-back-link" href="#top">
             Back to top
           </a>
         </Container>

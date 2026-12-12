@@ -17,10 +17,8 @@ export type CertificationCardData = {
 
 export default function CertificationsSection({
   certificates,
-  basePath,
 }: {
   certificates: readonly CertificationCardData[];
-  basePath: string;
 }) {
   const [selectedCertificate, setSelectedCertificate] = useState<CertificationCardData | null>(null);
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
@@ -169,7 +167,6 @@ export default function CertificationsSection({
                   <CertificateCard
                     key={certificate.title}
                     certificate={certificate}
-                    basePath={basePath}
                     onPreview={() => setSelectedCertificate(certificate)}
                     onHoverChange={setIsHovered}
                     isDuplicate={isDuplicate}
@@ -201,7 +198,7 @@ export default function CertificationsSection({
           </button>
           <div className="relative h-[90vh] w-[90vw]">
             <Image
-              src={`${basePath}${selectedCertificate.image}`}
+              src={selectedCertificate.image}
               alt={`${selectedCertificate.title} certificate`}
               fill
               unoptimized
@@ -218,13 +215,11 @@ export default function CertificationsSection({
 
 function CertificateCard({
   certificate,
-  basePath,
   onPreview,
   onHoverChange,
   isDuplicate,
 }: {
   certificate: CertificationCardData;
-  basePath: string;
   onPreview: () => void;
   onHoverChange: (isHovered: boolean) => void;
   isDuplicate: boolean;
@@ -292,7 +287,7 @@ function CertificateCard({
         className="group/media relative flex aspect-[69/50] w-full flex-none cursor-zoom-in overflow-hidden rounded-xl border border-cyan-400/15 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
       >
         <Image
-          src={`${basePath}${certificate.image}`}
+          src={certificate.image}
           alt=""
           fill
           unoptimized
@@ -314,7 +309,7 @@ function CertificateCard({
         </div>
 
         <a
-          href={certificate.url ?? `${basePath}${certificate.pdf}`}
+          href={certificate.url ?? certificate.pdf}
           tabIndex={isDuplicate ? -1 : undefined}
           target="_blank"
           rel="noopener noreferrer"

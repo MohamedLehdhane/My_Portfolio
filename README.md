@@ -83,24 +83,11 @@ Find the footer section and add your actual social media URLs:
 
 ---
 
-## 🌐 Deploy to GitHub Pages
+## 🌐 Deploy to Vercel
 
-This template is pre-configured for GitHub Pages deployment.
-
-### Step 1: Update the Base Path
-
-In `app/page.tsx`, update the `basePath` variable with your repository name:
-```tsx
-const basePath = process.env.NODE_ENV === "production" ? "/YOUR_REPO_NAME" : "";
-```
-
-### Step 2: Enable GitHub Pages
-
-1. Go to your repo's **Settings** → **Pages**
-2. Under "Build and deployment", select **GitHub Actions**
-3. Push to `main` branch—the included workflow will build and deploy automatically
-
-Your site will be live at: `https://YOUR_USERNAME.github.io/YOUR_REPO_NAME`
+1. Import the repository in Vercel and select the project root.
+2. Keep the detected Next.js framework preset and default build settings.
+3. Deploy the project. Public assets should be referenced from the root, for example `/me.png`; no repository path prefix is needed.
 
 ---
 
@@ -114,7 +101,7 @@ Your site will be live at: `https://YOUR_USERNAME.github.io/YOUR_REPO_NAME`
 ├── public/
 │   └── me.png          # 👈 Your profile photo
 ├── .github/
-│   └── workflows/      # GitHub Pages deployment
+│   └── workflows/      # GitHub Actions build validation
 └── next.config.ts      # Next.js configuration
 ```
 

@@ -4,8 +4,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 
-const basePath = process.env.NODE_ENV === "production" ? "/gfbs3-portfolio-demo" : "";
-
 export type ProjectCardData = {
   title: string;
   description: string;
@@ -184,7 +182,7 @@ export default function ProjectCard({
         <div className="group/media relative aspect-[16/10] overflow-hidden rounded-xl border border-cyan-400/15 bg-[#050510]">
           {project.video ? (
             <video
-              src={`${basePath}${project.video}`}
+              src={project.video}
               autoPlay={!prefersReducedMotion}
               muted
               loop
@@ -195,7 +193,7 @@ export default function ProjectCard({
           ) : currentImage ? (
             <>
               <Image
-                src={`${basePath}${currentImage}`}
+                src={currentImage}
                 alt={`${project.title} project screenshot`}
                 fill
                 priority={project.featured}
@@ -206,7 +204,7 @@ export default function ProjectCard({
               />
               {previousIndex !== null && (
                 <Image
-                  src={`${basePath}${project.images[previousIndex]}`}
+                  src={project.images[previousIndex]}
                   alt=""
                   fill
                   sizes="(min-width: 1280px) 32vw, (min-width: 768px) 48vw, 100vw"

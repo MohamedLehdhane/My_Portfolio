@@ -11,7 +11,6 @@ type ExperienceEntry = {
   location: string;
   highlights: readonly string[];
   technologies: readonly string[];
-  logo: string;
 };
 
 const EXPERIENCES: readonly ExperienceEntry[] = [
@@ -26,7 +25,6 @@ const EXPERIENCES: readonly ExperienceEntry[] = [
       "Paid particular attention to access control and data integrity",
     ],
     technologies: ["React.js", "Node.js", "Express.js", "MySQL", "Socket.IO", "Tailwind CSS"],
-    logo: "/experience/ocp.png",
   },
   {
     dates: "May 2025",
@@ -39,7 +37,6 @@ const EXPERIENCES: readonly ExperienceEntry[] = [
       "Handled database integration",
     ],
     technologies: ["Laravel", "Bootstrap", "MySQL"],
-    logo: "/experience/ocp.png",
   },
   {
     dates: "Jun 2024",
@@ -52,11 +49,10 @@ const EXPERIENCES: readonly ExperienceEntry[] = [
       "Learned how information systems support industrial business processes",
     ],
     technologies: ["VB.NET", "MySQL"],
-    logo: "/experience/ocp.png",
   },
 ];
 
-export default function ExperienceSection({ basePath }: { basePath: string }) {
+export default function ExperienceSection() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
 
@@ -116,7 +112,6 @@ export default function ExperienceSection({ basePath }: { basePath: string }) {
               key={entry.dates}
               entry={entry}
               index={index}
-              basePath={basePath}
             />
           ))}
         </ol>
@@ -128,11 +123,9 @@ export default function ExperienceSection({ basePath }: { basePath: string }) {
 function ExperienceTimelineItem({
   entry,
   index,
-  basePath,
 }: {
   entry: ExperienceEntry;
   index: number;
-  basePath: string;
 }) {
   const itemRef = useRef<HTMLLIElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -212,7 +205,7 @@ function ExperienceTimelineItem({
 
       <div className="z-10 col-start-1 row-start-1 flex justify-center md:col-start-2">
         <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-[#14a344]">
-          <ExperienceLogo basePath={basePath} />
+          <ExperienceLogo />
         </div>
       </div>
 
@@ -228,7 +221,7 @@ function ExperienceTimelineItem({
   );
 }
 
-function ExperienceLogo({ basePath }: { basePath: string }) {
+function ExperienceLogo() {
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
@@ -241,7 +234,7 @@ function ExperienceLogo({ basePath }: { basePath: string }) {
 
   return (
     <Image
-      src={`${basePath}/ocp_logo.jpg`}
+      src="/ocp_logo.jpg"
       alt="OCP Group logo"
       width={48}
       height={48}

@@ -9,8 +9,6 @@ import type { CertificationCardData } from "./components/CertificationsSection";
 import AboutSection from "./components/AboutSection";
 import { Cloud, Network, Radar, Shield, ShieldCheck } from "lucide-react";
 
-const basePath = process.env.NODE_ENV === "production" ? "/gfbs3-portfolio-demo" : "";
-
 // EDIT ME: replace these placeholders with your real links.
 const LINKS = {
   github: "https://github.com/MohamedLehdhane",
@@ -126,15 +124,14 @@ export default function Home() {
         links={LINKS}
         projectCount={PROJECTS.length}
         skillAreaCount={SKILLS.length}
-        basePath={basePath}
       />
 
       <main className="relative z-10 mx-auto max-w-6xl px-6 pb-20">
-        <AboutSection basePath={basePath} />
+        <AboutSection />
 
-        <EducationSection basePath={basePath} />
+        <EducationSection />
 
-        <ExperienceSection basePath={basePath} />
+        <ExperienceSection />
 
         {/* Selected Work */}
         <section id="work" className="scroll-mt-16 min-h-[calc(100vh-4rem)] space-y-8 py-16 xl:relative xl:left-1/2 xl:w-[calc(100vw-3rem)] xl:max-w-[1240px] xl:-translate-x-1/2">
@@ -156,7 +153,7 @@ export default function Home() {
 
         <SkillsSection categories={SKILLS} />
 
-        <CertificationsSection certificates={CERTIFICATIONS} basePath={basePath} />
+        <CertificationsSection certificates={CERTIFICATIONS} />
 
         {/* Professional Interests */}
         <section id="interests" className="scroll-mt-16 space-y-8 border-t border-cyan-900/30 py-20">

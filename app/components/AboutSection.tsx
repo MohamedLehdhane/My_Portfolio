@@ -25,7 +25,7 @@ const aboutCards = [
   },
 ];
 
-export default function AboutSection({ basePath }: { basePath: string }) {
+export default function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [hasEntered, setHasEntered] = useState(false);
 
@@ -73,7 +73,7 @@ export default function AboutSection({ basePath }: { basePath: string }) {
           <div className="self-center rounded-[24px] bg-gradient-to-br from-cyan-300/80 via-cyan-500/25 to-fuchsia-400/80 p-[1.5px] shadow-[0_0_30px_rgba(34,211,238,0.12),0_0_34px_rgba(232,121,249,0.1)]">
             <div className="overflow-hidden rounded-[22px] bg-[#080b14] p-2">
               <Image
-                src={`${basePath}/me.png`}
+                src="/me.png"
                 alt="Mohamed Lehdhane"
                 width={2136}
                 height={2320}

@@ -10,19 +10,14 @@ Gitfolio is a **single-page portfolio template** for developers. All user-custom
 - Components are defined at bottom of file: `ProjectCard`, `SocialLink`, `ArrowRightIcon`, `ArrowUpRightIcon`
 - No separate component files—intentionally flat for beginner accessibility
 
-### GitHub Pages Deployment Pattern
-This project uses a **dual-environment basePath** pattern for local dev + GitHub Pages:
+### Public Assets and Vercel Deployment
+Public assets use root-relative paths, both in development and on Vercel:
 
 ```tsx
-// In page.tsx - for images
-const basePath = process.env.NODE_ENV === "production" ? "/gfbs3-portfolio-demo" : "";
-src={`${basePath}/me.png`}
-
-// In next.config.ts - for routing
-basePath: isProd ? "/gfbs3-portfolio-demo" : "",
+src="/me.png"
 ```
 
-**Critical**: When users fork this repo, they must update the repo name in BOTH files.
+Keep public asset paths root-relative without a repository-name prefix.
 
 ## Design System
 
@@ -61,8 +56,8 @@ className="hover:shadow-[0_0_20px_rgba(34,211,238,0.4)]"
 | `app/page.tsx` | All content + components |
 | `app/layout.tsx` | Metadata, fonts (Geist) |
 | `app/globals.css` | Tailwind imports only |
-| `next.config.ts` | Static export + basePath |
-| `.github/workflows/deploy.yml` | GitHub Pages CI/CD |
+| `next.config.ts` | Next.js configuration |
+| `.github/workflows/deploy.yml` | GitHub Actions build validation |
 | `public/me.png` | Profile image location |
 
 ## Commands
@@ -75,7 +70,7 @@ npm run lint   # ESLint check
 ## When Helping Users
 
 1. **Content changes** → Edit `app/page.tsx` only
-2. **Adding images** → Place in `/public`, use `${basePath}/filename` pattern
-3. **Deployment issues** → Check basePath matches repo name in both config files
+2. **Adding images** → Place in `/public`, use root-relative paths such as `/filename`
+3. **Deployment issues** → Confirm public asset paths start at `/` and omit any repository prefix
 4. **Styling** → Use existing Tailwind classes; maintain cyberpunk aesthetic
 5. **New sections** → Follow existing section pattern with `id` for nav linking

@@ -24,12 +24,10 @@ export default function PortfolioHero({
   links,
   projectCount,
   skillAreaCount,
-  basePath,
 }: {
   links: HeroLinks;
   projectCount: number;
   skillAreaCount: number;
-  basePath: string;
 }) {
   const [activeSection, setActiveSection] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -267,7 +265,7 @@ export default function PortfolioHero({
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
-                href={`${basePath}/Mohamed_LEHDHANE_CV%20FINAL.pdf`}
+                href="/Mohamed_LEHDHANE_CV%20FINAL.pdf"
                 download="Mohamed_LEHDHANE_CV_FINAL.pdf"
                 className="inline-flex items-center gap-2 rounded-full border border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-4 py-2 text-[10px] font-bold tracking-wide text-[#050510] shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
               >

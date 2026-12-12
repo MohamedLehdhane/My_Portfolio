@@ -49,7 +49,7 @@ const EDUCATION: EducationEntry[] = [
   },
 ];
 
-export default function EducationSection({ basePath }: { basePath: string }) {
+export default function EducationSection() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
 
@@ -109,7 +109,6 @@ export default function EducationSection({ basePath }: { basePath: string }) {
               key={entry.dates}
               entry={entry}
               index={index}
-              basePath={basePath}
             />
           ))}
         </ol>
@@ -121,11 +120,9 @@ export default function EducationSection({ basePath }: { basePath: string }) {
 function EducationTimelineItem({
   entry,
   index,
-  basePath,
 }: {
   entry: EducationEntry;
   index: number;
-  basePath: string;
 }) {
   const itemRef = useRef<HTMLLIElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -202,7 +199,7 @@ function EducationTimelineItem({
 
       <div className="z-10 col-start-1 row-start-1 flex justify-center md:col-start-2">
         <div className="grid h-12 w-12 place-items-center rounded-full border border-cyan-300/40 bg-white shadow-[0_0_20px_rgba(34,211,238,0.28)] ring-4 ring-[#050510]">
-          <EducationLogo entry={entry} basePath={basePath} />
+          <EducationLogo entry={entry} />
         </div>
       </div>
 
@@ -218,7 +215,7 @@ function EducationTimelineItem({
   );
 }
 
-function EducationLogo({ entry, basePath }: { entry: EducationEntry; basePath: string }) {
+function EducationLogo({ entry }: { entry: EducationEntry }) {
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
@@ -235,7 +232,7 @@ function EducationLogo({ entry, basePath }: { entry: EducationEntry; basePath: s
 
   return (
     <Image
-      src={`${basePath}${entry.logo}`}
+      src={entry.logo}
       alt={entry.logoAlt}
       width={38}
       height={38}

@@ -8,6 +8,7 @@ import CertificationsSection from "./components/CertificationsSection";
 import type { CertificationCardData } from "./components/CertificationsSection";
 import AboutSection from "./components/AboutSection";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./components/SectionHeader";
+import Container from "./components/Container";
 import { Cloud, Network, Radar, Shield, ShieldCheck } from "lucide-react";
 
 // EDIT ME: replace these placeholders with your real links.
@@ -127,65 +128,76 @@ export default function Home() {
         skillAreaCount={SKILLS.length}
       />
 
-      <main className="relative z-10 mx-auto max-w-6xl px-6 pb-20">
-        <AboutSection />
+      <main className="relative z-10 pb-20">
+        <Container>
+          <AboutSection />
+        </Container>
 
-        <EducationSection />
+        <Container>
+          <EducationSection />
+        </Container>
 
-        <ExperienceSection />
+        <Container>
+          <ExperienceSection />
+        </Container>
 
         {/* Selected Work */}
-        <section
-          id="projects"
-          className={`${SECTION_WRAPPER_CLASS} xl:relative xl:left-1/2 xl:w-[calc(100vw-3rem)] xl:max-w-[1240px] xl:-translate-x-1/2`}
-        >
-          <SectionHeader
-            title="Projects"
-            subtitle="Selected projects in HSE and web application management."
-          />
+        <Container>
+          <section id="projects" className={SECTION_WRAPPER_CLASS}>
+            <SectionHeader
+              title="Projects"
+              subtitle="Selected projects in HSE and web application management."
+            />
 
-          <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 xl:grid-cols-3 auto-rows-fr">
-            {PROJECTS.map((project, index) => (
-              <ProjectCard key={project.title} project={project} startDelayMs={index * 350} />
-            ))}
-          </div>
-        </section>
+            <div className="grid grid-cols-1 items-stretch gap-8 auto-rows-fr md:grid-cols-2">
+              {PROJECTS.map((project, index) => (
+                <ProjectCard key={project.title} project={project} startDelayMs={index * 350} />
+              ))}
+            </div>
+          </section>
+        </Container>
 
-        <SkillsSection categories={SKILLS} />
+        <Container>
+          <SkillsSection categories={SKILLS} />
+        </Container>
 
-        <CertificationsSection certificates={CERTIFICATIONS} />
+        <Container>
+          <CertificationsSection certificates={CERTIFICATIONS} />
+        </Container>
 
         {/* Professional Interests */}
-        <section id="interests" className={SECTION_WRAPPER_CLASS}>
-          <SectionHeader
-            title="Interests"
-            subtitle="Topics I explore through hands-on learning and practice."
-          />
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-3 xl:grid-cols-5">
-            {INTERESTS.map(({ name, icon: Icon }) => (
-              <article
-                key={name}
-                className="group flex min-h-40 flex-col items-center justify-center rounded-2xl border border-cyan-100/10 bg-[#080b14]/75 p-4 text-center shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1.5 hover:border-fuchsia-300/40 hover:shadow-[0_12px_34px_rgba(34,211,238,0.12),0_0_24px_rgba(232,121,249,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-              >
-                <div className="mb-4 flex h-12 items-center justify-center transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-                  <Icon aria-hidden="true" className="h-10 w-10 text-cyan-300" strokeWidth={1.7} />
-                </div>
-                <h3 className="flex min-h-10 items-center justify-center text-sm font-bold leading-tight text-cyan-50">
-                  {name}
-                </h3>
-              </article>
-            ))}
-          </div>
-        </section>
+        <Container>
+          <section id="interests" className={SECTION_WRAPPER_CLASS}>
+            <SectionHeader
+              title="Interests"
+              subtitle="Topics I explore through hands-on learning and practice."
+            />
+            <div className="grid grid-cols-2 gap-6 md:grid-cols-3 xl:grid-cols-5">
+              {INTERESTS.map(({ name, icon: Icon }) => (
+                <article
+                  key={name}
+                  className="group flex min-h-40 flex-col items-center justify-center rounded-2xl border border-cyan-100/10 bg-[#080b14]/75 p-4 text-center shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1.5 hover:border-fuchsia-300/40 hover:shadow-[0_12px_34px_rgba(34,211,238,0.12),0_0_24px_rgba(232,121,249,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <div className="mb-4 flex h-12 items-center justify-center transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                    <Icon aria-hidden="true" className="h-10 w-10 text-cyan-300" strokeWidth={1.7} />
+                  </div>
+                  <h3 className="flex min-h-10 items-center justify-center text-sm font-bold leading-tight text-cyan-50">
+                    {name}
+                  </h3>
+                </article>
+              ))}
+            </div>
+          </section>
+        </Container>
 
         {/* Contact */}
-        <section id="contact" className={SECTION_WRAPPER_CLASS}>
-          <div className="mx-auto max-w-3xl text-center">
+        <Container>
+          <section id="contact" className={SECTION_WRAPPER_CLASS}>
             <SectionHeader
               title="Contact"
               subtitle="Interested in cybersecurity, networking, or one of my projects? Feel free to get in touch."
             />
-            <div className="flex flex-col items-center gap-6">
+            <div className="flex flex-col items-center gap-6 text-center">
               <a 
                 href={`mailto:${LINKS.email}`} 
                 className="inline-flex items-center justify-center rounded-full border border-transparent bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-4 py-2 text-[10px] font-bold tracking-wide text-[#050510] shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
@@ -197,8 +209,8 @@ export default function Home() {
                 <SocialLink href={LINKS.linkedin} label="LINKEDIN" />
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </Container>
       </main>
 
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Container from "./Container";
 
 const roles = ["Network Security", "SOC Operations", "Blue Team", "Cloud Security"];
 
@@ -143,8 +144,8 @@ export default function PortfolioHero({
 
   return (
     <>
-      <nav aria-label="Main navigation" className="fixed inset-x-0 top-3 z-50 px-4 sm:top-5 sm:px-8">
-        <div className="relative mx-auto flex max-w-[1600px] items-center justify-between">
+      <nav aria-label="Main navigation" className="fixed inset-x-0 top-3 z-50 sm:top-5">
+        <Container className="relative flex items-center justify-between">
           <a href="#top" className="flex w-24 flex-col items-center gap-1 text-center" onClick={closeMenu}>
             <span className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-300/40 bg-[#07101e]/80 text-sm font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-br from-cyan-300 to-fuchsia-400 shadow-[0_0_22px_rgba(34,211,238,0.15)]">
               ML
@@ -206,7 +207,7 @@ export default function PortfolioHero({
               </a>
             </div>
           )}
-        </div>
+        </Container>
       </nav>
 
       <section id="top" className="relative isolate min-h-[90svh] overflow-hidden bg-[#050510]">
@@ -229,8 +230,8 @@ export default function PortfolioHero({
           }}
         />
 
-        <div
-          className={`relative mx-auto grid min-h-[90svh] w-full max-w-[1600px] grid-cols-1 items-center gap-8 px-6 pb-12 pt-24 transition-opacity duration-700 motion-reduce:transition-none sm:px-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:gap-16 lg:px-16 lg:pb-20 lg:pt-28 ${
+        <Container
+          className={`relative grid min-h-[90svh] grid-cols-1 items-center gap-8 pb-12 pt-24 transition-opacity duration-700 motion-reduce:transition-none lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.75fr)] lg:gap-16 lg:pb-20 lg:pt-28 ${
             prefersReducedMotion || isLoaded ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -295,7 +296,7 @@ export default function PortfolioHero({
               <Stat value="∞" label="ALWAYS LEARNING" />
             </div>
           </aside>
-        </div>
+        </Container>
       </section>
     </>
   );

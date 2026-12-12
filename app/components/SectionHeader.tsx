@@ -13,7 +13,7 @@ export default function SectionHeader({
       <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
         {title}
       </h2>
-      <p className="mx-auto w-full max-w-xl break-words px-4 text-sm leading-relaxed text-slate-400 sm:text-base">
+      <p className="mx-auto w-full break-words px-4 text-sm leading-relaxed text-slate-400 sm:text-base">
         {subtitle}
       </p>
     </header>

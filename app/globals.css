@@ -28,6 +28,8 @@ body {
 .certifications-scroll-viewport {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
 }
 
 .certifications-scroll-viewport::-webkit-scrollbar {

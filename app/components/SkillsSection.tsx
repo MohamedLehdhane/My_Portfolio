@@ -107,7 +107,7 @@ export default function SkillsSection({ categories }: { categories: readonly str
   return (
     <section
       id="skills"
-      className={`${SECTION_WRAPPER_CLASS} xl:relative xl:left-1/2 xl:w-[calc(100vw-3rem)] xl:max-w-[1240px] xl:-translate-x-1/2`}
+      className={SECTION_WRAPPER_CLASS}
     >
       <SectionHeader
         title="Technical Skills"

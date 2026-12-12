@@ -93,7 +93,7 @@ export default function CertificationsSection({
     <>
       <section
         id="certifications"
-        className={`${SECTION_WRAPPER_CLASS} relative left-1/2 w-screen -translate-x-1/2`}
+        className={SECTION_WRAPPER_CLASS}
       >
         <SectionHeader
           title="Certifications"
@@ -123,7 +123,7 @@ export default function CertificationsSection({
             ref={viewportRef}
             className="certifications-scroll-viewport overflow-x-auto overflow-y-hidden"
           >
-            <div ref={trackRef} className="flex w-max gap-6 px-6">
+            <div ref={trackRef} className="flex w-max gap-6">
               {certificates.map(certificate => (
                 <CertificateCard
                   key={certificate.title}

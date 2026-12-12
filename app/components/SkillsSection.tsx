@@ -33,6 +33,7 @@ import {
 } from "react-icons/si";
 import { VscVscode } from "react-icons/vsc";
 import type { IconType } from "react-icons";
+import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 
 type SkillIcon =
   | { kind: "brand"; component: IconType; color: string }
@@ -106,16 +107,12 @@ export default function SkillsSection({ categories }: { categories: readonly str
   return (
     <section
       id="skills"
-      className="scroll-mt-16 space-y-8 border-t border-cyan-900/30 py-20 xl:relative xl:left-1/2 xl:w-[calc(100vw-3rem)] xl:max-w-[1240px] xl:-translate-x-1/2"
+      className={`${SECTION_WRAPPER_CLASS} xl:relative xl:left-1/2 xl:w-[calc(100vw-3rem)] xl:max-w-[1240px] xl:-translate-x-1/2`}
     >
-      <header className="space-y-2 border-b border-cyan-900/30 pb-4">
-        <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-          {"// TECHNICAL_SKILLS"}
-        </h2>
-        <p className="text-xs font-mono text-cyan-700">
-          Skills and areas I am currently learning and practicing.
-        </p>
-      </header>
+      <SectionHeader
+        title="Technical Skills"
+        subtitle="Skills and areas I am currently learning and practicing."
+      />
 
       <div role="group" aria-label="Filter skills by category" className="flex flex-wrap justify-center gap-2">
         <FilterButton active={activeCategory === "All"} onClick={() => selectCategory("All")}>

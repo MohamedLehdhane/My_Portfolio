@@ -8,7 +8,7 @@ const navigationItems = [
   { id: "philosophy", label: "ABOUT" },
   { id: "education", label: "EDUCATION" },
   { id: "experience", label: "EXPERIENCE" },
-  { id: "work", label: "PROJECTS" },
+  { id: "projects", label: "PROJECTS" },
   { id: "skills", label: "SKILLS" },
   { id: "certifications", label: "CERTIFICATIONS" },
   { id: "interests", label: "INTERESTS" },

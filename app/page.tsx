@@ -7,6 +7,7 @@ import ExperienceSection from "./components/ExperienceSection";
 import CertificationsSection from "./components/CertificationsSection";
 import type { CertificationCardData } from "./components/CertificationsSection";
 import AboutSection from "./components/AboutSection";
+import SectionHeader, { SECTION_WRAPPER_CLASS } from "./components/SectionHeader";
 import { Cloud, Network, Radar, Shield, ShieldCheck } from "lucide-react";
 
 // EDIT ME: replace these placeholders with your real links.
@@ -134,15 +135,14 @@ export default function Home() {
         <ExperienceSection />
 
         {/* Selected Work */}
-        <section id="work" className="scroll-mt-16 min-h-[calc(100vh-4rem)] space-y-8 py-16 xl:relative xl:left-1/2 xl:w-[calc(100vw-3rem)] xl:max-w-[1240px] xl:-translate-x-1/2">
-          <header className="space-y-2 border-b border-cyan-900/30 pb-4">
-            <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-              {"// PROJECTS"}
-            </h2>
-            <p className="text-xs font-mono text-cyan-700">
-              Selected projects in HSE and web application management.
-            </p>
-          </header>
+        <section
+          id="projects"
+          className={`${SECTION_WRAPPER_CLASS} xl:relative xl:left-1/2 xl:w-[calc(100vw-3rem)] xl:max-w-[1240px] xl:-translate-x-1/2`}
+        >
+          <SectionHeader
+            title="Projects"
+            subtitle="Selected projects in HSE and web application management."
+          />
 
           <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 xl:grid-cols-3 auto-rows-fr">
             {PROJECTS.map((project, index) => (
@@ -156,15 +156,11 @@ export default function Home() {
         <CertificationsSection certificates={CERTIFICATIONS} />
 
         {/* Professional Interests */}
-        <section id="interests" className="scroll-mt-16 space-y-8 border-t border-cyan-900/30 py-20">
-          <header className="space-y-2 border-b border-cyan-900/30 pb-4">
-            <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-              {"// INTERESTS"}
-            </h2>
-            <p className="text-xs font-mono text-cyan-700">
-              Topics I explore through hands-on learning and practice.
-            </p>
-          </header>
+        <section id="interests" className={SECTION_WRAPPER_CLASS}>
+          <SectionHeader
+            title="Interests"
+            subtitle="Topics I explore through hands-on learning and practice."
+          />
           <div className="grid grid-cols-2 gap-6 md:grid-cols-3 xl:grid-cols-5">
             {INTERESTS.map(({ name, icon: Icon }) => (
               <article
@@ -183,16 +179,12 @@ export default function Home() {
         </section>
 
         {/* Contact */}
-        <section id="contact" className="scroll-mt-16 py-20 border-t border-cyan-900/30">
-          <div className="max-w-3xl mx-auto text-center space-y-8">
-            <header className="space-y-2 border-b border-cyan-900/30 pb-4 text-left">
-              <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-                {"// CONTACT"}
-              </h2>
-              <p className="text-xs font-mono text-cyan-700">
-                Interested in cybersecurity, networking, or one of my projects? Feel free to get in touch.
-              </p>
-            </header>
+        <section id="contact" className={SECTION_WRAPPER_CLASS}>
+          <div className="mx-auto max-w-3xl text-center">
+            <SectionHeader
+              title="Contact"
+              subtitle="Interested in cybersecurity, networking, or one of my projects? Feel free to get in touch."
+            />
             <div className="flex flex-col items-center gap-6">
               <a 
                 href={`mailto:${LINKS.email}`} 

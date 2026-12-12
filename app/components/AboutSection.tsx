@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { BookOpen, Route, Target } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 
 const aboutCards = [
   {
@@ -53,21 +54,17 @@ export default function AboutSection() {
     <section
       id="philosophy"
       ref={sectionRef}
-      className="scroll-mt-20 border-t border-cyan-900/30 py-10 lg:scroll-mt-[130px] lg:py-12"
+      className={SECTION_WRAPPER_CLASS}
     >
       <div
-        className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
-          hasEntered ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+        className={`transition-opacity duration-700 ease-out motion-reduce:transition-none ${
+          hasEntered ? "opacity-100" : "opacity-0"
         }`}
       >
-        <header className="mb-6 space-y-2 border-b border-cyan-900/30 pb-4">
-          <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-            {"// ABOUT_ME"}
-          </h2>
-          <p className="text-xs font-mono text-cyan-700">
-            From building applications to securing them.
-          </p>
-        </header>
+        <SectionHeader
+          title="About Me"
+          subtitle="From building applications to securing them."
+        />
 
         <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div className="self-center rounded-[24px] bg-gradient-to-br from-cyan-300/80 via-cyan-500/25 to-fuchsia-400/80 p-[1.5px] shadow-[0_0_30px_rgba(34,211,238,0.12),0_0_34px_rgba(232,121,249,0.1)]">

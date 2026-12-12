@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 
 type EducationEntry = {
   dates: string;
@@ -86,15 +87,11 @@ export default function EducationSection() {
   }, []);
 
   return (
-    <section id="education" className="scroll-mt-24 space-y-14 border-t border-cyan-900/30 py-20">
-      <header className="space-y-2 border-b border-cyan-900/30 pb-4">
-        <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-          {"// EDUCATION"}
-        </h2>
-        <p className="text-xs font-mono text-cyan-700">
-          An academic path from information systems to cybersecurity and digital trust.
-        </p>
-      </header>
+    <section id="education" className={SECTION_WRAPPER_CLASS}>
+      <SectionHeader
+        title="Education"
+        subtitle="An academic path from information systems to cybersecurity and digital trust."
+      />
 
       <div ref={timelineRef} className="relative">
         <div aria-hidden="true" className="absolute bottom-6 left-[19px] top-6 w-px bg-cyan-100/10 md:left-1/2">

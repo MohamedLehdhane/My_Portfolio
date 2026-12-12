@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { FocusEvent, PointerEvent } from "react";
+import type { PointerEvent } from "react";
+import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 
 export type CertificationCardData = {
   title: string;
@@ -22,44 +23,39 @@ export default function CertificationsSection({
 }) {
   const [selectedCertificate, setSelectedCertificate] = useState<CertificationCardData | null>(null);
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocusWithin, setIsFocusWithin] = useState(false);
-  const [isTouching, setIsTouching] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
-  const [animationDuration, setAnimationDuration] = useState(90);
-  const marqueeGroupRef = useRef<HTMLDivElement>(null);
-  const marqueeTrackRef = useRef<HTMLDivElement>(null);
-  const marqueeViewportRef = useRef<HTMLDivElement>(null);
-
-  const isPaused = isHovered || isFocusWithin || isTouching || Boolean(selectedCertificate) || prefersReducedMotion;
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setPortalRoot(document.body);
   }, []);
 
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setPrefersReducedMotion(query.matches);
+  const updateScrollState = useCallback(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
 
-    updatePreference();
-    query.addEventListener("change", updatePreference);
-    return () => query.removeEventListener("change", updatePreference);
+    setCanScrollPrev(viewport.scrollLeft > 1);
+    setCanScrollNext(viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 1);
   }, []);
 
   useEffect(() => {
-    const group = marqueeGroupRef.current;
-    if (!group) return;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
 
-    const updateDuration = () => {
-      const width = group.getBoundingClientRect().width;
-      if (width > 0) setAnimationDuration(width / 220);
+    updateScrollState();
+    viewport.addEventListener("scroll", updateScrollState, { passive: true });
+    const observer = new ResizeObserver(updateScrollState);
+    observer.observe(viewport);
+    observer.observe(track);
+
+    return () => {
+      viewport.removeEventListener("scroll", updateScrollState);
+      observer.disconnect();
     };
-
-    updateDuration();
-    const observer = new ResizeObserver(updateDuration);
-    observer.observe(group);
-    return () => observer.disconnect();
-  }, [certificates.length]);
+  }, [certificates.length, updateScrollState]);
 
   useEffect(() => {
     if (!selectedCertificate) return;
@@ -77,103 +73,65 @@ export default function CertificationsSection({
     };
   }, [selectedCertificate]);
 
-  const handleBlurCapture = (event: FocusEvent<HTMLDivElement>) => {
-    const nextTarget = event.relatedTarget;
-    if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
-      setIsFocusWithin(false);
-    }
-  };
-
-  const moveMarquee = (direction: -1 | 1) => {
-    const group = marqueeGroupRef.current;
-    const firstCard = group?.querySelector("article");
-    if (!group || !firstCard) return;
+  const moveCertificates = (direction: -1 | 1) => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    const firstCard = track?.querySelector("article");
+    if (!viewport || !track || !firstCard) return;
 
     const cardWidth = firstCard.getBoundingClientRect().width;
-    const gap = Number.parseFloat(window.getComputedStyle(group).columnGap) || 0;
+    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
     const step = cardWidth + gap;
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+    const nextScrollLeft = Math.max(0, Math.min(maxScroll, viewport.scrollLeft + direction * step));
 
-    if (prefersReducedMotion) {
-      marqueeViewportRef.current?.scrollBy({ left: direction * step, behavior: "auto" });
-      return;
-    }
-
-    const animation = marqueeTrackRef.current?.getAnimations()[0];
-    const groupWidth = group.getBoundingClientRect().width;
-    const duration = Number(animation?.effect?.getTiming().duration);
-    if (!animation || !Number.isFinite(duration) || duration <= 0 || groupWidth <= 0) return;
-
-    const offset = (step / groupWidth) * duration;
-    const currentTime = Number(animation.currentTime ?? 0);
-    animation.currentTime = ((currentTime + direction * offset) % duration + duration) % duration;
+    viewport.scrollTo({ left: nextScrollLeft, behavior: "auto" });
+    updateScrollState();
   };
 
   return (
     <>
       <section
         id="certifications"
-        className="relative left-1/2 w-screen -translate-x-1/2 scroll-mt-20 space-y-4 border-t border-cyan-900/30 py-12 lg:scroll-mt-[130px]"
+        className={`${SECTION_WRAPPER_CLASS} relative left-1/2 w-screen -translate-x-1/2`}
       >
-        <header className="px-6 space-y-2 border-b border-cyan-900/30 pb-4">
-          <h2 className="text-2xl font-bold tracking-widest text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">
-            {"// CERTIFICATIONS"}
-          </h2>
-          <p className="text-xs font-mono text-cyan-700">
-            Courses I&apos;ve completed in cybersecurity, networking and programming.
-          </p>
-        </header>
+        <SectionHeader
+          title="Certifications"
+          subtitle="Courses I've completed in cybersecurity, networking and programming."
+        />
 
-        <div
-          ref={marqueeViewportRef}
-          onFocusCapture={() => setIsFocusWithin(true)}
-          onBlurCapture={handleBlurCapture}
-          onTouchStart={() => setIsTouching(true)}
-          onTouchEnd={() => setIsTouching(false)}
-          onTouchCancel={() => setIsTouching(false)}
-          className="certifications-marquee-viewport relative overflow-hidden py-20"
-        >
+        <div className="relative py-20">
           <button
             type="button"
             aria-label="Previous certifications"
-            onClick={() => moveMarquee(-1)}
-            className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 shadow-lg backdrop-blur transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            disabled={!canScrollPrev}
+            onClick={() => moveCertificates(-1)}
+            className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 shadow-lg backdrop-blur transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-cyan-100/15 disabled:hover:text-cyan-100/70"
           >
             <ChevronLeft aria-hidden="true" className="h-5 w-5" />
           </button>
           <button
             type="button"
             aria-label="Next certifications"
-            onClick={() => moveMarquee(1)}
-            className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 shadow-lg backdrop-blur transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            disabled={!canScrollNext}
+            onClick={() => moveCertificates(1)}
+            className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cyan-100/15 bg-[#080b14]/75 text-cyan-100/70 shadow-lg backdrop-blur transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-cyan-100/15 disabled:hover:text-cyan-100/70"
           >
             <ChevronRight aria-hidden="true" className="h-5 w-5" />
           </button>
           <div
-            ref={marqueeTrackRef}
-            className="certifications-marquee-track flex w-max"
-            data-paused={isPaused}
-            style={{ animationDuration: `${animationDuration}s` }}
+            ref={viewportRef}
+            className="certifications-scroll-viewport overflow-x-auto overflow-y-hidden"
           >
-            {[false, true].map(isDuplicate => (
-              <div
-                key={isDuplicate ? "copy" : "original"}
-                ref={isDuplicate ? undefined : marqueeGroupRef}
-                aria-hidden={isDuplicate || undefined}
-                className={`flex w-max flex-none gap-6 pr-6 ${
-                  isDuplicate ? "certifications-marquee-copy" : ""
-                }`}
-              >
-                {certificates.map(certificate => (
-                  <CertificateCard
-                    key={certificate.title}
-                    certificate={certificate}
-                    onPreview={() => setSelectedCertificate(certificate)}
-                    onHoverChange={setIsHovered}
-                    isDuplicate={isDuplicate}
-                  />
-                ))}
-              </div>
-            ))}
+            <div ref={trackRef} className="flex w-max gap-6 px-6">
+              {certificates.map(certificate => (
+                <CertificateCard
+                  key={certificate.title}
+                  certificate={certificate}
+                  onPreview={() => setSelectedCertificate(certificate)}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -216,13 +174,9 @@ export default function CertificationsSection({
 function CertificateCard({
   certificate,
   onPreview,
-  onHoverChange,
-  isDuplicate,
 }: {
   certificate: CertificationCardData;
   onPreview: () => void;
-  onHoverChange: (isHovered: boolean) => void;
-  isDuplicate: boolean;
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
@@ -240,7 +194,6 @@ function CertificateCard({
   const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType === "mouse") {
       setIsHovered(true);
-      onHoverChange(true);
     }
   };
 
@@ -265,7 +218,6 @@ function CertificateCard({
 
   const handlePointerLeave = () => {
     setIsHovered(false);
-    onHoverChange(false);
     setTilt({ x: 0, y: 0 });
   };
 
@@ -282,7 +234,6 @@ function CertificateCard({
       <button
         type="button"
         aria-label={`Open ${certificate.title} certificate preview`}
-        tabIndex={isDuplicate ? -1 : undefined}
         onClick={onPreview}
         className="group/media relative flex aspect-[69/50] w-full flex-none cursor-zoom-in overflow-hidden rounded-xl border border-cyan-400/15 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
       >
@@ -310,7 +261,6 @@ function CertificateCard({
 
         <a
           href={certificate.url ?? certificate.pdf}
-          tabIndex={isDuplicate ? -1 : undefined}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-0.5 w-full rounded-full border border-cyan-100/15 bg-[#080b14]/75 px-4 py-2 text-center text-xs font-bold text-cyan-100/70 transition-all hover:border-cyan-300/40 hover:text-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"

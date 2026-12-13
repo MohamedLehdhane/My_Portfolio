@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SiGithub } from "react-icons/si";
 
 export type ProjectCardData = {
   title: string;
@@ -10,6 +11,7 @@ export type ProjectCardData = {
   images: readonly string[];
   video?: string;
   url?: string;
+  githubUrl?: string;
   featured: boolean;
 };
 
@@ -147,8 +149,8 @@ export default function ProjectCard({
       onBlurCapture={() => setIsHovered(false)}
       className="surface-card flex h-full min-w-0 flex-col"
     >
-      <div className="p-4">
-        <div className="project-media group/media relative aspect-[16/10] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]">
+      <div className="p-3">
+        <div className="project-media group/media relative aspect-[2/1] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]">
           {project.video ? (
             <video
               src={project.video}
@@ -224,9 +226,9 @@ export default function ProjectCard({
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-5 pb-5 sm:px-6 sm:pb-6">
+      <div className="flex flex-1 flex-col px-4 pb-4 sm:px-5 sm:pb-5">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h3 className="text-xl font-medium tracking-tight sm:text-2xl">{project.title}</h3>
+          <h3 className="text-lg font-medium tracking-tight sm:text-xl">{project.title}</h3>
           {project.featured && (
             <span className="tag shrink-0">
               Featured
@@ -255,6 +257,17 @@ export default function ProjectCard({
             className="button-secondary mt-5 w-full gap-2"
           >
             View Project <span aria-hidden="true">→</span>
+          </a>
+        )}
+        {project.githubUrl && (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="button-secondary mt-auto w-full gap-2"
+          >
+            <SiGithub aria-hidden="true" className="h-4 w-4" />
+            GitHub
           </a>
         )}
       </div>

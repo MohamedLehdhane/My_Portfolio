@@ -44,6 +44,7 @@ const PROJECTS: readonly ProjectCardData[] = [
     ],
     video: undefined,
     url: undefined,
+    githubUrl: "https://github.com/MohamedLehdhane/SafeFlow-HSE",
     featured: true,
   },
   {
@@ -59,6 +60,24 @@ const PROJECTS: readonly ProjectCardData[] = [
     ],
     video: undefined,
     url: undefined,
+    githubUrl: "https://github.com/MohamedLehdhane/invoice-management-java",
+    featured: false,
+  },
+  {
+    title: "Form'Campus",
+    description: "A web application for managing professional training programs, student registrations, and enrollment requests, with an administration dashboard.",
+    technologies: ["PHP", "MySQL", "PDO", "HTML", "CSS", "JavaScript"],
+    images: [
+      "/projects/formcampus/Capture d'écran 2026-12-13 142615.png",
+      "/projects/formcampus/Capture d'écran 2026-12-13 142628.png",
+      "/projects/formcampus/Capture d'écran 2026-12-13 142640.png",
+      "/projects/formcampus/Capture d'écran 2026-12-13 142652.png",
+      "/projects/formcampus/Capture d'écran 2026-12-13 142708.png",
+      "/projects/formcampus/Capture d'écran 2026-12-13 142724.png",
+    ],
+    video: undefined,
+    url: undefined,
+    githubUrl: "https://github.com/MohamedLehdhane/FormCampus",
     featured: false,
   },
 ];
@@ -146,7 +165,7 @@ export default function Home() {
               subtitle="Selected projects in HSE and web application management."
             />
 
-            <div className="grid grid-cols-1 items-stretch gap-6 auto-rows-fr md:grid-cols-2">
+            <div className="grid grid-cols-1 items-stretch gap-5 auto-rows-fr md:grid-cols-2 lg:grid-cols-3">
               {PROJECTS.map((project, index) => (
                 <ProjectCard key={project.title} project={project} startDelayMs={index * 350} />
               ))}

@@ -11,12 +11,17 @@ import AboutSection from "./components/AboutSection";
 import MotionEffects from "./components/MotionEffects";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./components/SectionHeader";
 import Container from "./components/Container";
+import {
+  GITHUB_URL,
+  LINKEDIN_URL,
+  PERSON_NAME,
+  SITE_URL,
+} from "./site-config";
 import { Cloud, Network, Radar, Shield, ShieldCheck } from "lucide-react";
 
-// EDIT ME: replace these placeholders with your real links.
 const LINKS = {
-  github: "https://github.com/MohamedLehdhane",
-  linkedin: "https://www.linkedin.com/in/mohamed-lehdhane-0438022b3",
+  github: GITHUB_URL,
+  linkedin: LINKEDIN_URL,
   email: "medhamoud489@gmail.com",
 };
 
@@ -135,8 +140,30 @@ const CERTIFICATIONS: readonly CertificationCardData[] = [
 ];
 
 export default function Home() {
+  const personStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: PERSON_NAME,
+    jobTitle: "Cybersecurity & Digital Trust Engineering Student",
+    description:
+      "Cybersecurity & Digital Trust engineering student at ENSAJ, focused on networking, information security, and cyber defense.",
+    url: SITE_URL,
+    image: new URL("/me.png", SITE_URL).toString(),
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: "École Nationale des Sciences Appliquées d'El Jadida (ENSAJ)",
+    },
+    sameAs: [LINKEDIN_URL, GITHUB_URL],
+  };
+
   return (
     <div className="page-shell">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personStructuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <MotionEffects />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <PortfolioHero

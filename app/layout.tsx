@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import {
+  GITHUB_URL,
+  LINKEDIN_URL,
+  PERSON_NAME,
+  SITE_URL,
+} from "./site-config";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,14 +19,55 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mohamed Lehdhane | Cybersecurity & Digital Trust Engineering Student",
+  metadataBase: new URL(SITE_URL),
+  title: `${PERSON_NAME} | Cybersecurity & Digital Trust Engineering Student`,
   description:
-    "Portfolio of Mohamed Lehdhane, a cybersecurity and digital trust engineering student focused on network security, cyber defense, and secure software.",
+    "Mohamed Lehdhane studies Cybersecurity & Digital Trust engineering at ENSAJ, with a focus on networking and information security. Explore his projects and technical skills.",
+  keywords: [
+    PERSON_NAME,
+    "Cybersecurity",
+    "Digital Trust",
+    "ENSAJ",
+    "Networking",
+    "Information Security",
+    "Cyber Defense",
+    "Engineering Student",
+    "Projects",
+    "Technical Skills",
+  ],
+  authors: [{ name: PERSON_NAME, url: SITE_URL }],
+  creator: PERSON_NAME,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Mohamed Lehdhane | Cybersecurity & Digital Trust",
+    title: `${PERSON_NAME} | Cybersecurity & Digital Trust Engineering Student`,
     description:
-      "Explore Mohamed Lehdhane's cybersecurity, software engineering, and network security work.",
+      "Cybersecurity & Digital Trust engineering student at ENSAJ. Explore Mohamed Lehdhane's networking, information security projects, and technical skills.",
     type: "website",
+    url: SITE_URL,
+    siteName: PERSON_NAME,
+    locale: "en_US",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${PERSON_NAME} — Cybersecurity & Digital Trust, ENSAJ`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PERSON_NAME} | Cybersecurity & Digital Trust Engineering Student`,
+    description:
+      "Cybersecurity & Digital Trust engineering student at ENSAJ. Explore projects, networking, and information security.",
+    images: [
+      {
+        url: "/opengraph-image",
+        alt: `${PERSON_NAME} — Cybersecurity & Digital Trust, ENSAJ`,
+      },
+    ],
   },
 };
 

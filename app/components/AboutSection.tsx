@@ -12,7 +12,7 @@ export default function AboutSection() {
         <div className="about-photo">
           <Image
             src="/me.png"
-            alt="Mohamed Lehdhane"
+            alt="Mohamed Lehdhane, Cybersecurity and Digital Trust engineering student"
             fill
             sizes="(min-width: 768px) 40vw, 100vw"
             className="object-cover"
@@ -21,7 +21,7 @@ export default function AboutSection() {
 
         <article className="about-copy-card">
           <p>
-            I&apos;m <strong>Mohamed LEHDHANE</strong>, a Cybersecurity &amp; Digital Trust
+            I&apos;m <strong>Mohamed Lehdhane</strong>, a Cybersecurity &amp; Digital Trust
             engineering student at ENSAJ. I&apos;m focused on cybersecurity and network
             defense, building on a background in software development. Developing
             SafeFlow HSE taught me to think about authentication with JWT, role-based

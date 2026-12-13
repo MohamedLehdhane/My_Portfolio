@@ -6,7 +6,7 @@ import Container from "./Container";
 const roles = ["Network Security", "SOC Operations", "Blue Team", "Cloud Security"];
 
 const navigationItems = [
-  { id: "philosophy", label: "About" },
+  { id: "about", label: "About" },
   { id: "education", label: "Education" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },

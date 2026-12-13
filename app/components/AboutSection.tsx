@@ -3,7 +3,7 @@ import { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 
 export default function AboutSection() {
   return (
-    <section id="philosophy" className={SECTION_WRAPPER_CLASS}>
+    <section id="about" className={SECTION_WRAPPER_CLASS}>
       <header className="section-header">
         <h2 className="section-title">About Me</h2>
       </header>

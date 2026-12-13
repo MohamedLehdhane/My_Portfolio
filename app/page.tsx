@@ -1,5 +1,6 @@
 import ProjectCard from "./components/ProjectCard";
 import type { ProjectCardData } from "./components/ProjectCard";
+import ShowMoreGrid from "./components/ShowMoreGrid";
 import PortfolioHero from "./components/PortfolioHero";
 import SkillsSection from "./components/SkillsSection";
 import EducationSection from "./components/EducationSection";
@@ -165,11 +166,14 @@ export default function Home() {
               subtitle="Selected projects in HSE and web application management."
             />
 
-            <div className="grid grid-cols-1 items-stretch gap-5 auto-rows-fr md:grid-cols-2 lg:grid-cols-3">
+            <ShowMoreGrid
+              itemLabel="Projects"
+              className="grid grid-cols-1 items-stretch gap-5 auto-rows-fr md:grid-cols-2 lg:grid-cols-3"
+            >
               {PROJECTS.map((project, index) => (
                 <ProjectCard key={project.title} project={project} startDelayMs={index * 350} />
               ))}
-            </div>
+            </ShowMoreGrid>
           </section>
         </Container>
 

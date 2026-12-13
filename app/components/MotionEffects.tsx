@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 
 const REVEAL_SELECTOR = ".section-title, .surface-card, .about-copy-card";
-const CARD_SELECTOR = ".surface-card, .about-copy-card";
 
 export default function MotionEffects() {
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -13,8 +12,6 @@ export default function MotionEffects() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let observer: IntersectionObserver | null = null;
     let scrollFrame = 0;
-    let pointerFrame = 0;
-    let latestPointer: { target: Element; x: number; y: number } | null = null;
 
     const observeRevealTarget = (target: Node) => {
       if (!(target instanceof Element)) return;
@@ -77,38 +74,10 @@ export default function MotionEffects() {
       });
     };
 
-    const updateCardLight = () => {
-      pointerFrame = 0;
-      if (!latestPointer) return;
-
-      const card = latestPointer.target.closest<HTMLElement>(CARD_SELECTOR);
-      if (!card) return;
-
-      const bounds = card.getBoundingClientRect();
-      card.style.setProperty("--pointer-x", `${latestPointer.x - bounds.left}px`);
-      card.style.setProperty("--pointer-y", `${latestPointer.y - bounds.top}px`);
-    };
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
-      if (!(event.target instanceof Element)) return;
-
-      latestPointer = {
-        target: event.target,
-        x: event.clientX,
-        y: event.clientY,
-      };
-
-      if (pointerFrame === 0) {
-        pointerFrame = window.requestAnimationFrame(updateCardLight);
-      }
-    };
-
     configureReveal();
     updateScrollProgress();
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
     window.addEventListener("resize", updateScrollProgress);
-    document.addEventListener("pointermove", handlePointerMove, { passive: true });
     reducedMotion.addEventListener("change", configureReveal);
 
     return () => {
@@ -117,10 +86,8 @@ export default function MotionEffects() {
       root.classList.remove("motion-ready");
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", updateScrollProgress);
-      document.removeEventListener("pointermove", handlePointerMove);
       reducedMotion.removeEventListener("change", configureReveal);
       if (scrollFrame !== 0) window.cancelAnimationFrame(scrollFrame);
-      if (pointerFrame !== 0) window.cancelAnimationFrame(pointerFrame);
     };
   }, []);
 

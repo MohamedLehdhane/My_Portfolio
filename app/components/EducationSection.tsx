@@ -143,7 +143,7 @@ function EducationTimelineItem({
       <div className="z-10 col-start-1 row-start-1 flex justify-center md:col-start-2">
         <div
           data-timeline-marker
-          className={`education-logo timeline-logo grid h-12 w-12 place-items-center rounded-full border border-[var(--border)] ${
+          className={`education-logo timeline-logo grid h-12 w-12 flex-none aspect-square place-items-center rounded-full border border-[var(--border)] ${
             isActive ? "is-active" : ""
           }`}
         >

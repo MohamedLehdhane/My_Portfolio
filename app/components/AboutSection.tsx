@@ -14,7 +14,7 @@ export default function AboutSection() {
             src="/me.png"
             alt="Mohamed Lehdhane"
             fill
-            sizes="(min-width: 640px) and (hover: hover) and (pointer: fine) 40vw, 100vw"
+            sizes="(min-width: 768px) 40vw, 100vw"
             className="object-cover"
           />
         </div>

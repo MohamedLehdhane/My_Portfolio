@@ -7,6 +7,7 @@
   --text-primary: #FFFFFF;
   --text-secondary: #A1A1AA;
   --border: #262626;
+  --accent: #22D3EE;
 }
 
 @theme inline {
@@ -22,6 +23,7 @@
 
 html {
   color-scheme: dark;
+  scroll-padding-top: 5rem;
   scroll-behavior: smooth;
 }
 
@@ -30,6 +32,7 @@ body {
   background: var(--background);
   color: var(--text-primary);
   font-family: var(--font-geist-sans), sans-serif;
+  line-height: 1.55;
 }
 
 button,
@@ -48,12 +51,12 @@ button {
 }
 
 ::selection {
-  background: var(--text-primary);
+  background: var(--accent);
   color: var(--background);
 }
 
 :focus-visible {
-  outline: 2px solid var(--text-primary);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -72,14 +75,13 @@ button {
 }
 
 .section-block {
-  min-height: 70svh;
-  padding-block: clamp(5rem, 8vw, 7rem) 5rem;
+  padding-block: clamp(4rem, 6vw, 5.5rem);
   border-top: 1px solid var(--border);
-  scroll-margin-top: 0;
+  scroll-margin-top: 5rem;
 }
 
 .section-header {
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
 }
 
 .section-title {
@@ -87,7 +89,7 @@ button {
   font-size: clamp(2rem, 3.2vw, 3.25rem);
   font-weight: 600;
   line-height: 1.05;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -105,6 +107,7 @@ button {
   min-height: 100svh;
   align-items: center;
   padding-block: 7rem 5rem;
+  scroll-margin-top: 4.25rem;
 }
 
 .hero-content {
@@ -116,7 +119,7 @@ button {
   font-size: clamp(3.4rem, 9.5vw, 7.5rem);
   font-weight: 600;
   line-height: 0.9;
-  letter-spacing: -0.085em;
+  letter-spacing: -0.07em;
   text-wrap: balance;
 }
 
@@ -152,7 +155,8 @@ button {
   z-index: 50;
   height: 4.25rem;
   border-bottom: 1px solid var(--border);
-  background: var(--background);
+  background: rgb(10 10 10 / 92%);
+  backdrop-filter: blur(16px);
 }
 
 .navbar-container {
@@ -176,7 +180,7 @@ button {
 }
 
 .nav-link-active {
-  color: var(--text-primary);
+  color: var(--accent);
 }
 
 .nav-panel {
@@ -196,7 +200,7 @@ button {
   left: 0;
   width: var(--nav-underline-width, 0px);
   height: 1px;
-  background: var(--text-primary);
+  background: var(--accent);
   pointer-events: none;
   transform: translateX(var(--nav-underline-x, 0px));
   transition: width 300ms ease, transform 300ms ease;
@@ -251,7 +255,7 @@ button {
   bottom: 0.2rem;
   left: 1rem;
   height: 1px;
-  background: var(--text-primary);
+  background: var(--accent);
   content: "";
 }
 
@@ -260,9 +264,10 @@ button {
   width: 2.5rem;
   height: 2.5rem;
   place-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
   border-radius: 0.75rem;
   background: var(--surface-card);
+  color: var(--accent);
   font-weight: 600;
   letter-spacing: -0.04em;
 }
@@ -276,7 +281,7 @@ button {
 
 .quote-block {
   max-width: 28rem;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid color-mix(in srgb, var(--accent) 48%, var(--border));
   padding: 0.5rem 0 0.5rem 1.5rem;
 }
 
@@ -289,6 +294,7 @@ button {
 }
 
 .stat-value {
+  color: var(--accent);
   font-size: 1.5rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -323,6 +329,16 @@ button {
   transition: transform 250ms ease, border-color 250ms ease;
 }
 
+.project-card-featured {
+  border-color: color-mix(in srgb, var(--border), var(--accent) 24%);
+}
+
+.project-featured-tag {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-secondary));
+  color: var(--accent);
+}
+
 .surface-card::before,
 .about-copy-card::before {
   position: absolute;
@@ -330,8 +346,8 @@ button {
   z-index: -1;
   border-radius: inherit;
   background: radial-gradient(
-    220px at var(--pointer-x, 50%) var(--pointer-y, 50%),
-    rgb(255 255 255 / 10%),
+    220px at 50% 50%,
+    rgb(34 211 238 / 5%),
     transparent 78%
   );
   content: "";
@@ -369,8 +385,8 @@ button {
 .button-primary {
   min-height: 2.75rem;
   padding: 0.65rem 1.1rem;
-  border-color: var(--text-primary);
-  background: var(--text-primary);
+  border-color: var(--accent);
+  background: var(--accent);
   color: var(--background);
 }
 
@@ -396,7 +412,7 @@ button {
 }
 
 .skill-icon {
-  color: var(--text-secondary);
+  color: color-mix(in srgb, var(--accent) 68%, var(--text-secondary));
 }
 
 .nav-cta {
@@ -471,7 +487,7 @@ button {
 }
 
 .timeline-progress {
-  background: var(--text-primary);
+  background: var(--accent);
   transform-origin: top;
   will-change: transform;
 }
@@ -498,7 +514,7 @@ button {
 
 .timeline-logo::before {
   z-index: 1;
-  border: 1px solid rgb(255 255 255 / 75%);
+  border: 1px solid color-mix(in srgb, var(--accent) 78%, transparent);
 }
 
 .timeline-logo::after {
@@ -506,7 +522,7 @@ button {
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgb(255 255 255 / 48%) 50%,
+    rgb(34 211 238 / 34%) 50%,
     transparent 80%
   );
 }
@@ -521,9 +537,8 @@ button {
   opacity: 1;
   filter: none;
   transform: scale(1);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 22%),
-    0 0 18px rgb(255 255 255 / 24%);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
   animation: timeline-mark-arrive 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -540,7 +555,7 @@ button {
 }
 
 .timeline-card-active {
-  border-color: color-mix(in srgb, var(--border), var(--text-primary) 42%);
+  border-color: color-mix(in srgb, var(--border), var(--accent) 42%);
 }
 
 .scroll-progress {
@@ -597,15 +612,6 @@ button {
   background: color-mix(in srgb, var(--background) 94%, transparent);
 }
 
-.certifications-scroll-viewport {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.certifications-scroll-viewport::-webkit-scrollbar {
-  display: none;
-}
-
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -652,13 +658,13 @@ button {
 
 @media (hover: hover) and (pointer: fine) {
   .nav-link:hover {
-    color: var(--text-primary);
+    color: var(--accent);
   }
 
   .surface-card:hover,
   .about-copy-card:hover {
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--border), var(--text-primary) 38%);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--border), var(--accent) 38%);
   }
 
   .surface-card:hover::before,
@@ -668,29 +674,29 @@ button {
 
   .button-primary:hover {
     transform: translateY(-2px);
-    border-color: var(--border);
+    border-color: var(--accent);
     background: var(--background);
-    color: var(--text-primary);
+    color: var(--accent);
   }
 
   .skill-filter-button.button-primary:hover {
     transform: none;
-    border-color: var(--text-primary);
-    background: var(--text-primary);
+    border-color: var(--accent);
+    background: var(--accent);
     color: var(--background);
   }
 
   .button-secondary:hover {
     transform: translateY(-2px);
-    border-color: var(--border);
-    background: var(--surface-card);
-    color: var(--text-primary);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+    background: color-mix(in srgb, var(--accent) 7%, var(--surface-card));
+    color: var(--accent);
   }
 
   .icon-button:hover {
     transform: translateY(-2px);
-    border-color: var(--text-primary);
-    background: var(--text-primary);
+    border-color: var(--accent);
+    background: var(--accent);
     color: var(--background);
   }
 
@@ -720,7 +726,7 @@ button {
   }
 
   .footer-back-link:hover {
-    color: var(--text-primary);
+    color: var(--accent);
   }
 }
 
@@ -732,10 +738,6 @@ button {
 
   .quote-block {
     padding-left: 1rem;
-  }
-
-  .section-block {
-    min-height: 0;
   }
 
   .section-subtitle {
@@ -762,8 +764,8 @@ button {
   }
 
   .desktop-nav .nav-link {
-    padding-inline: clamp(0.15rem, 0.45vw, 0.7rem);
-    font-size: clamp(0.55rem, 0.9vw, 0.72rem);
+    padding-inline: clamp(0.2rem, 0.4vw, 0.6rem);
+    font-size: clamp(0.625rem, 0.85vw, 0.72rem);
   }
 
   .menu-toggle,
@@ -783,6 +785,15 @@ button {
     display: none;
   }
 
+}
+
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .brand-name {
+    display: inline;
+  }
+}
+
+@media (min-width: 768px) {
   .about-layout {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   }
@@ -799,12 +810,6 @@ button {
 
   .about-copy-card p {
     font-size: clamp(0.9rem, 1.05vw, 1.125rem);
-  }
-}
-
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
-  .brand-name {
-    display: inline;
   }
 }
 
@@ -827,22 +832,6 @@ button {
   .about-copy-card p {
     font-size: 1rem;
     line-height: 1.5;
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .about-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .about-photo {
-    height: clamp(18rem, 55vw, 30rem);
-    min-height: 0;
-  }
-
-  .about-copy-card {
-    height: auto;
-    padding: 1.5rem;
   }
 }
 

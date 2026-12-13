@@ -128,7 +128,7 @@ function ExperienceTimelineItem({
         <ul className="mt-4 space-y-2">
           {entry.highlights.map(highlight => (
             <li key={highlight} className="flex items-start gap-2 text-sm leading-relaxed text-muted">
-              <span aria-hidden="true" className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--text-secondary)]" />
+              <span aria-hidden="true" className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
               <span>{highlight}</span>
             </li>
           ))}
@@ -149,7 +149,7 @@ function ExperienceTimelineItem({
       <div className="z-10 col-start-1 row-start-1 flex justify-center md:col-start-2">
         <div
           data-timeline-marker
-          className={`timeline-logo z-10 col-start-1 row-start-1 grid h-12 w-12 place-items-center rounded-full border border-[var(--border)] bg-[var(--text-primary)] md:col-start-2 ${
+          className={`timeline-logo z-10 col-start-1 row-start-1 grid h-12 w-12 flex-none aspect-square place-items-center rounded-full border border-[var(--border)] bg-[var(--text-primary)] md:col-start-2 ${
             isActive ? "is-active" : ""
           }`}
         >

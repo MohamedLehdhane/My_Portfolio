@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 
 export type ProjectCardData = {
@@ -27,6 +28,7 @@ export default function ProjectCard({
   const [isCrossfading, setIsCrossfading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
   const [timerReset, setTimerReset] = useState(0);
   const cardRef = useRef<HTMLElement | null>(null);
@@ -94,6 +96,7 @@ export default function ProjectCard({
       project.images.length < 2 ||
       !isVisible ||
       isHovered ||
+      isPaused ||
       prefersReducedMotion
     ) {
       return;
@@ -109,6 +112,7 @@ export default function ProjectCard({
   }, [
     currentIndex,
     isHovered,
+    isPaused,
     isVisible,
     prefersReducedMotion,
     project.images.length,
@@ -147,7 +151,9 @@ export default function ProjectCard({
       onPointerLeave={() => setIsHovered(false)}
       onFocusCapture={() => setIsHovered(true)}
       onBlurCapture={() => setIsHovered(false)}
-      className="surface-card flex h-full min-w-0 flex-col"
+      className={`surface-card project-card flex h-full min-w-0 flex-col ${
+        project.featured ? "project-card-featured" : ""
+      }`}
     >
       <div className="p-3">
         <div className="project-media group/media relative aspect-[2/1] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]">
@@ -167,8 +173,7 @@ export default function ProjectCard({
                 src={currentImage}
                 alt={`${project.title} project screenshot`}
                 fill
-                priority={project.featured}
-                sizes="(min-width: 1280px) 32vw, (min-width: 768px) 48vw, 100vw"
+                sizes="(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 48vw, 100vw"
                 className={`z-10 object-cover object-top transition-opacity duration-200 ease-in-out motion-reduce:transition-none ${
                   previousIndex !== null && !isCrossfading ? "opacity-0" : "opacity-100"
                 }`}
@@ -178,7 +183,7 @@ export default function ProjectCard({
                   src={project.images[previousIndex]}
                   alt=""
                   fill
-                  sizes="(min-width: 1280px) 32vw, (min-width: 768px) 48vw, 100vw"
+                  sizes="(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 48vw, 100vw"
                   className={`z-20 object-cover object-top transition-opacity duration-200 ease-in-out motion-reduce:transition-none ${
                     isCrossfading ? "opacity-0" : "opacity-100"
                   }`}
@@ -189,6 +194,20 @@ export default function ProjectCard({
 
           {canSlideshow && (
             <>
+              <button
+                type="button"
+                aria-label={isPaused ? `Resume ${project.title} image slideshow` : `Pause ${project.title} image slideshow`}
+                aria-pressed={isPaused}
+                onClick={() => {
+                  setIsPaused(paused => !paused);
+                  setIsHovered(false);
+                }}
+                className="icon-button absolute right-3 top-3 z-30 h-9 w-9 opacity-0 group-hover/media:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+              >
+                {isPaused
+                  ? <Play aria-hidden="true" className="h-4 w-4" />
+                  : <Pause aria-hidden="true" className="h-4 w-4" />}
+              </button>
               <button
                 type="button"
                 aria-label={`Previous ${project.title} image`}
@@ -230,7 +249,7 @@ export default function ProjectCard({
         <div className="mb-3 flex items-center justify-between gap-3">
           <h3 className="text-lg font-medium tracking-tight sm:text-xl">{project.title}</h3>
           {project.featured && (
-            <span className="tag shrink-0">
+            <span className="tag project-featured-tag shrink-0">
               Featured
             </span>
           )}

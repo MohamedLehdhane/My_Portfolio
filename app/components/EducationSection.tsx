@@ -4,54 +4,41 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 import { useTimelineProgress } from "./useTimelineProgress";
+import { useLanguage } from "../i18n/LanguageProvider";
+import type { Dictionary } from "../i18n/LanguageProvider";
 
 type EducationEntry = {
-  dates: string;
-  status?: string;
-  degree: string;
-  school: string;
-  description: string;
-  tags: string[];
+  startYear: string;
+  endYear: string;
+  inProgress?: boolean;
   logo: string;
-  logoAlt: string;
   abbreviation: string;
 };
 
-const EDUCATION: EducationEntry[] = [
+const EDUCATION: readonly EducationEntry[] = [
   {
-    dates: "2026 → 2029",
-    status: "IN PROGRESS",
-    degree: "State Engineer Diploma, Cybersecurity & Digital Trust",
-    school: "École Nationale des Sciences Appliquées d'El Jadida (ENSAJ)",
-    description: "Engineering training focused on cybersecurity and digital trust.",
-    tags: [],
+    startYear: "2026",
+    endYear: "2029",
+    inProgress: true,
     logo: "/EducationLogos/ENSA.webp",
-    logoAlt: "ENSAJ logo",
     abbreviation: "ENSAJ",
   },
   {
-    dates: "2025 → 2026",
-    degree: "Bachelor's in Science and Technology, Information Systems and Digital Transformation",
-    school: "FST Settat",
-    description: "Studies in information systems and digital transformation.",
-    tags: ["Java", "Web Development"],
+    startYear: "2025",
+    endYear: "2026",
     logo: "/EducationLogos/FSTS.webp",
-    logoAlt: "FST Settat logo",
     abbreviation: "FST",
   },
   {
-    dates: "2023 → 2025",
-    degree: "BTS, Information Systems Development",
-    school: "Brevet de Technicien Supérieur",
-    description: "Training in information systems development.",
-    tags: ["Linux", ".NET Framework"],
+    startYear: "2023",
+    endYear: "2025",
     logo: "/EducationLogos/BTS.webp",
-    logoAlt: "BTS logo",
     abbreviation: "BTS",
   },
 ];
 
 export default function EducationSection() {
+  const { dictionary, formatDate } = useLanguage();
   const timelineRef = useRef<HTMLDivElement>(null);
   const { progress, activeIndex } = useTimelineProgress(
     timelineRef,
@@ -61,8 +48,8 @@ export default function EducationSection() {
   return (
     <section id="education" className={SECTION_WRAPPER_CLASS}>
       <SectionHeader
-        title="Education"
-        subtitle="An academic path from information systems to cybersecurity and digital trust."
+        title={dictionary.education.title}
+        subtitle={dictionary.education.subtitle}
       />
 
       <div ref={timelineRef} className="relative">
@@ -75,10 +62,14 @@ export default function EducationSection() {
         <ol className="relative grid gap-y-10 md:gap-y-14">
           {EDUCATION.map((entry, index) => (
             <EducationTimelineItem
-              key={entry.dates}
+              key={entry.startYear}
               entry={entry}
               index={index}
               isActive={index <= activeIndex}
+              content={dictionary.education.entries[index]}
+              status={entry.inProgress ? dictionary.education.inProgress : undefined}
+              relatedSkillsLabel={dictionary.education.relatedSkills}
+              formatDate={formatDate}
             />
           ))}
         </ol>
@@ -91,12 +82,21 @@ function EducationTimelineItem({
   entry,
   index,
   isActive,
+  content,
+  status,
+  relatedSkillsLabel,
+  formatDate,
 }: {
   entry: EducationEntry;
   index: number;
   isActive: boolean;
+  content: Dictionary["education"]["entries"][number];
+  status?: string;
+  relatedSkillsLabel: string;
+  formatDate: (date: string | Date, options: Intl.DateTimeFormatOptions) => string;
 }) {
   const isLeft = index % 2 === 0;
+  const dates = `${formatDate(`${entry.startYear}-01-01`, { year: "numeric", timeZone: "UTC" })} – ${formatDate(`${entry.endYear}-01-01`, { year: "numeric", timeZone: "UTC" })}`;
 
   return (
     <li
@@ -110,25 +110,25 @@ function EducationTimelineItem({
         }`}
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="mono-label">{entry.dates}</span>
+          <span className="mono-label">{dates}</span>
           <span className="mono-label">
             #{String(index + 1).padStart(2, "0")}
           </span>
         </div>
 
-        {entry.status && (
+        {status && (
           <span className="tag mb-3">
-            {entry.status}
+            {status}
           </span>
         )}
 
-        <h3 className="text-base font-medium leading-snug sm:text-lg">{entry.degree}</h3>
-        <p className="mt-2 text-sm font-medium leading-relaxed">{entry.school}</p>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{entry.description}</p>
+        <h3 className="text-base font-medium leading-snug sm:text-lg">{content.degree}</h3>
+        <p className="mt-2 text-sm font-medium leading-relaxed">{content.school}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{content.description}</p>
 
-        {entry.tags.length > 0 && (
-          <ul aria-label="Related skills" className="mt-4 flex flex-wrap gap-2">
-            {entry.tags.map(tag => (
+        {content.tags.length > 0 && (
+          <ul aria-label={relatedSkillsLabel} className="mt-4 flex flex-wrap gap-2">
+            {content.tags.map(tag => (
               <li
                 key={tag}
                 className="tag"
@@ -147,7 +147,11 @@ function EducationTimelineItem({
             isActive ? "is-active" : ""
           }`}
         >
-          <EducationLogo entry={entry} />
+          <EducationLogo
+            entry={entry}
+            alt={content.logoAlt}
+            unavailableLabel={content.logoUnavailable}
+          />
         </div>
       </div>
 
@@ -157,20 +161,28 @@ function EducationTimelineItem({
           isLeft ? "md:col-start-3 md:pl-3" : "md:col-start-1 md:pr-3 md:text-right"
         }`}
       >
-        {entry.dates}
+        {dates}
       </p>
     </li>
   );
 }
 
-function EducationLogo({ entry }: { entry: EducationEntry }) {
+function EducationLogo({
+  entry,
+  alt,
+  unavailableLabel,
+}: {
+  entry: EducationEntry;
+  alt: string;
+  unavailableLabel: string;
+}) {
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
     return (
       <span
         role="img"
-        aria-label={`${entry.abbreviation} logo unavailable`}
+        aria-label={unavailableLabel}
         className="mono-label text-[9px]"
       >
         {entry.abbreviation}
@@ -181,7 +193,7 @@ function EducationLogo({ entry }: { entry: EducationEntry }) {
   return (
     <Image
       src={entry.logo}
-      alt={entry.logoAlt}
+      alt={alt}
       width={38}
       height={38}
       className="h-[38px] w-[38px] rounded-full object-contain"

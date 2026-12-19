@@ -8,11 +8,11 @@ const INITIAL_VISIBLE_COUNT = 3;
 
 export default function ShowMoreGrid({
   children,
-  itemLabel,
+  buttonLabel,
   className,
 }: {
   children: ReactNode;
-  itemLabel: string;
+  buttonLabel: string;
   className: string;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -41,7 +41,7 @@ export default function ShowMoreGrid({
             onClick={() => setExpanded(true)}
             className="button-secondary min-h-12 gap-2 px-6 active:scale-[0.98]"
           >
-            Show More {itemLabel}
+            {buttonLabel}
             <ChevronDown aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>

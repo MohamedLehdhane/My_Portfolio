@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import {
-  GITHUB_URL,
-  LINKEDIN_URL,
   PERSON_NAME,
   SITE_URL,
 } from "./site-config";
+import { LanguageProvider } from "./i18n/LanguageProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -86,7 +85,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

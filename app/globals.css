@@ -183,6 +183,42 @@ button {
   color: var(--accent);
 }
 
+.language-switcher {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.1rem;
+  margin-inline: 0.3rem;
+  padding-inline: 0.35rem;
+  border-left: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.language-switcher-button {
+  display: inline-flex;
+  min-width: 2.25rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.language-switcher-button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.language-switcher-divider {
+  color: var(--border);
+}
+
 .nav-panel {
   border: 0;
   border-radius: 0;
@@ -427,6 +463,14 @@ button {
   width: 100%;
   min-height: 3rem;
   margin-top: 0.5rem;
+}
+
+.mobile-nav .language-switcher {
+  width: 100%;
+  justify-content: center;
+  margin: 0.25rem 0 0;
+  border-top: 1px solid var(--border);
+  border-left: 0;
 }
 
 .about-layout {
@@ -753,7 +797,7 @@ button {
   }
 }
 
-@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 860px) and (hover: hover) and (pointer: fine) {
   .desktop-nav {
     display: flex;
     min-width: 0;

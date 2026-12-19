@@ -5,56 +5,35 @@ import { MapPin } from "lucide-react";
 import { useRef, useState } from "react";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
 import { useTimelineProgress } from "./useTimelineProgress";
+import { useLanguage } from "../i18n/LanguageProvider";
+import type { Dictionary } from "../i18n/LanguageProvider";
 
 type ExperienceEntry = {
-  dates: string;
-  role: string;
-  company: string;
-  location: string;
-  highlights: readonly string[];
+  dateStart: string;
+  dateEnd: string;
   technologies: readonly string[];
 };
 
 const EXPERIENCES: readonly ExperienceEntry[] = [
   {
-    dates: "Apr 2026 – May 2026",
-    role: "Software Engineering Intern (Full-Stack)",
-    company: "OCP Group",
-    location: "Laâyoune",
-    highlights: [
-      "Built SafeFlow HSE, a platform for HSE incident management, as my end-of-studies internship",
-      "Led requirements analysis, design, development, testing and deployment",
-      "Paid particular attention to access control and data integrity",
-    ],
+    dateStart: "2026-04-01",
+    dateEnd: "2026-05-01",
     technologies: ["React.js", "Node.js", "Express.js", "MySQL", "Socket.IO", "Tailwind CSS"],
   },
   {
-    dates: "May 2025",
-    role: "Web Developer Intern",
-    company: "OCP Group",
-    location: "Laâyoune",
-    highlights: [
-      "Designed and developed a web application for tire fleet management",
-      "Covered requirements analysis, design, development and testing",
-      "Handled database integration",
-    ],
+    dateStart: "2025-05-01",
+    dateEnd: "2025-05-01",
     technologies: ["Laravel", "Bootstrap", "MySQL"],
   },
   {
-    dates: "Jun 2024",
-    role: "IT Infrastructure Intern",
-    company: "OCP Group",
-    location: "Laâyoune",
-    highlights: [
-      "Observation internship within the IT department",
-      "Observed the application development lifecycle and IT operations",
-      "Learned how information systems support industrial business processes",
-    ],
+    dateStart: "2024-06-01",
+    dateEnd: "2024-06-01",
     technologies: ["VB.NET", "MySQL"],
   },
 ];
 
 export default function ExperienceSection() {
+  const { dictionary, formatDate } = useLanguage();
   const timelineRef = useRef<HTMLDivElement>(null);
   const { progress, activeIndex } = useTimelineProgress(
     timelineRef,
@@ -64,8 +43,8 @@ export default function ExperienceSection() {
   return (
     <section id="experience" className={SECTION_WRAPPER_CLASS}>
       <SectionHeader
-        title="Professional Experience"
-        subtitle="Internships at OCP Phosboucraâ, from IT observation to full-stack development."
+        title={dictionary.experience.title}
+        subtitle={dictionary.experience.subtitle}
       />
 
       <div ref={timelineRef} className="relative">
@@ -78,10 +57,15 @@ export default function ExperienceSection() {
         <ol className="relative grid gap-y-10 md:gap-y-14">
           {EXPERIENCES.map((entry, index) => (
             <ExperienceTimelineItem
-              key={entry.dates}
+              key={entry.dateStart}
               entry={entry}
               index={index}
               isActive={index <= activeIndex}
+              content={dictionary.experience.entries[index]}
+              technologiesLabel={dictionary.experience.technologies}
+              logoAlt={dictionary.experience.logoAlt}
+              logoUnavailableLabel={dictionary.experience.logoUnavailable}
+              formatDate={formatDate}
             />
           ))}
         </ol>
@@ -94,12 +78,30 @@ function ExperienceTimelineItem({
   entry,
   index,
   isActive,
+  content,
+  technologiesLabel,
+  logoAlt,
+  logoUnavailableLabel,
+  formatDate,
 }: {
   entry: ExperienceEntry;
   index: number;
   isActive: boolean;
+  content: Dictionary["experience"]["entries"][number];
+  technologiesLabel: string;
+  logoAlt: string;
+  logoUnavailableLabel: string;
+  formatDate: (date: string | Date, options: Intl.DateTimeFormatOptions) => string;
 }) {
   const isLeft = index % 2 === 0;
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  };
+  const start = formatDate(entry.dateStart, dateOptions);
+  const end = formatDate(entry.dateEnd, dateOptions);
+  const dates = start === end ? start : `${start} – ${end}`;
 
   return (
     <li
@@ -113,20 +115,20 @@ function ExperienceTimelineItem({
         }`}
       >
         <time className="mono-label mb-3 block md:hidden">
-          {entry.dates}
+          {dates}
         </time>
 
-        <h3 className="text-base font-medium leading-snug sm:text-lg">{entry.role}</h3>
+        <h3 className="text-base font-medium leading-snug sm:text-lg">{content.role}</h3>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="text-sm font-medium">{entry.company}</p>
+          <p className="text-sm font-medium">{content.company}</p>
           <p className="inline-flex items-center gap-1 text-xs text-muted">
             <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
-            {entry.location}
+            {content.location}
           </p>
         </div>
 
         <ul className="mt-4 space-y-2">
-          {entry.highlights.map(highlight => (
+          {content.highlights.map(highlight => (
             <li key={highlight} className="flex items-start gap-2 text-sm leading-relaxed text-muted">
               <span aria-hidden="true" className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
               <span>{highlight}</span>
@@ -134,7 +136,7 @@ function ExperienceTimelineItem({
           ))}
         </ul>
 
-        <ul aria-label="Technologies used" className="mt-4 flex flex-wrap gap-2">
+        <ul aria-label={technologiesLabel} className="mt-4 flex flex-wrap gap-2">
           {entry.technologies.map(technology => (
             <li
               key={technology}
@@ -153,7 +155,10 @@ function ExperienceTimelineItem({
             isActive ? "is-active" : ""
           }`}
         >
-          <ExperienceLogo />
+          <ExperienceLogo
+            alt={logoAlt}
+            unavailableLabel={logoUnavailableLabel}
+          />
         </div>
       </div>
 
@@ -163,18 +168,24 @@ function ExperienceTimelineItem({
           isLeft ? "md:col-start-3 md:pl-3" : "md:col-start-1 md:pr-3 md:text-right"
         }`}
       >
-        {entry.dates}
+        {dates}
       </time>
     </li>
   );
 }
 
-function ExperienceLogo() {
+function ExperienceLogo({
+  alt,
+  unavailableLabel,
+}: {
+  alt: string;
+  unavailableLabel: string;
+}) {
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
     return (
-      <span role="img" aria-label="OCP Group logo unavailable" className="grid h-full w-full place-items-center text-[10px] font-black text-white">
+      <span role="img" aria-label={unavailableLabel} className="grid h-full w-full place-items-center text-[10px] font-black text-white">
         OCP
       </span>
     );
@@ -183,7 +194,7 @@ function ExperienceLogo() {
   return (
     <Image
       src="/ocp_logo.jpg"
-      alt="OCP Group logo"
+      alt={alt}
       width={48}
       height={48}
       unoptimized

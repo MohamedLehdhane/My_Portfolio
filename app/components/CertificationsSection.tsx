@@ -2,15 +2,18 @@
 
 import Image from "next/image";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import ShowMoreGrid from "./ShowMoreGrid";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
+import { useLanguage } from "../i18n/LanguageProvider";
+import type { Dictionary } from "../i18n/LanguageProvider";
+
+const subscribeToPortal = () => () => {};
+const getPortalRoot = () => document.body;
+const getServerPortalRoot = () => null;
 
 export type CertificationCardData = {
-  title: string;
-  issuer: string;
-  date: string;
   image: string;
   pdf: string;
   url?: string;
@@ -21,24 +24,31 @@ export default function CertificationsSection({
 }: {
   certificates: readonly CertificationCardData[];
 }) {
-  const [selectedCertificate, setSelectedCertificate] = useState<CertificationCardData | null>(null);
-  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
+  const { dictionary, formatDate } = useLanguage();
+  const [selectedCertificateIndex, setSelectedCertificateIndex] = useState<number | null>(null);
+  const portalRoot = useSyncExternalStore(
+    subscribeToPortal,
+    getPortalRoot,
+    getServerPortalRoot,
+  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const selectedCertificate = selectedCertificateIndex === null
+    ? null
+    : {
+        asset: certificates[selectedCertificateIndex],
+        content: dictionary.certifications.items[selectedCertificateIndex],
+      };
 
   useEffect(() => {
-    setPortalRoot(document.body);
-  }, []);
-
-  useEffect(() => {
-    if (!selectedCertificate) return;
+    if (selectedCertificateIndex === null) return;
 
     const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedCertificate(null);
+      if (event.key === "Escape") setSelectedCertificateIndex(null);
       if (event.key !== "Tab") return;
 
       const focusableElements = dialogRef.current?.querySelectorAll<HTMLElement>(
@@ -67,7 +77,7 @@ export default function CertificationsSection({
       window.removeEventListener("keydown", closeOnEscape);
       previousFocus?.focus();
     };
-  }, [selectedCertificate]);
+  }, [selectedCertificateIndex]);
 
   return (
     <>
@@ -76,19 +86,22 @@ export default function CertificationsSection({
         className={SECTION_WRAPPER_CLASS}
       >
         <SectionHeader
-          title="Certifications"
-          subtitle="Courses I've completed in cybersecurity, networking and programming."
+          title={dictionary.certifications.title}
+          subtitle={dictionary.certifications.subtitle}
         />
 
         <ShowMoreGrid
-          itemLabel="Certifications"
+          buttonLabel={dictionary.certifications.showMoreButton}
           className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3"
         >
-          {certificates.map(certificate => (
+          {certificates.map((certificate, index) => (
             <CertificateCard
-              key={certificate.title}
+              key={index}
               certificate={certificate}
-              onPreview={() => setSelectedCertificate(certificate)}
+              content={dictionary.certifications.items[index]}
+              onPreview={() => setSelectedCertificateIndex(index)}
+              formatDate={formatDate}
+              labels={dictionary.certifications}
             />
           ))}
         </ShowMoreGrid>
@@ -99,26 +112,26 @@ export default function CertificationsSection({
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`${selectedCertificate.title} certificate preview`}
+          aria-label={dictionary.certifications.preview.replace("{title}", selectedCertificate.content.title)}
           tabIndex={-1}
           onClick={event => {
-            if (event.target === event.currentTarget) setSelectedCertificate(null);
+            if (event.target === event.currentTarget) setSelectedCertificateIndex(null);
           }}
           className="certificate-overlay fixed inset-0 z-[100] flex items-center justify-center overscroll-contain p-4"
         >
           <button
             ref={closeButtonRef}
             type="button"
-            aria-label="Close certificate preview"
-            onClick={() => setSelectedCertificate(null)}
+            aria-label={dictionary.certifications.closePreview}
+            onClick={() => setSelectedCertificateIndex(null)}
             className="icon-button absolute right-4 top-4 z-10"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
           <div className="relative h-[90vh] w-[90vw]">
             <Image
-              src={selectedCertificate.image}
-              alt={`${selectedCertificate.title} certificate`}
+              src={selectedCertificate.asset.image}
+              alt={dictionary.certifications.certificateAlt.replace("{title}", selectedCertificate.content.title)}
               fill
               unoptimized
               sizes="90vw"
@@ -134,16 +147,22 @@ export default function CertificationsSection({
 
 function CertificateCard({
   certificate,
+  content,
   onPreview,
+  formatDate,
+  labels,
 }: {
   certificate: CertificationCardData;
+  content: Dictionary["certifications"]["items"][number];
   onPreview: () => void;
+  formatDate: (date: string | Date, options: Intl.DateTimeFormatOptions) => string;
+  labels: Dictionary["certifications"];
 }) {
   return (
     <article className="surface-card flex h-full min-w-0 flex-col p-4 sm:p-5">
       <button
         type="button"
-        aria-label={`Open ${certificate.title} certificate preview`}
+        aria-label={labels.openPreview.replace("{title}", content.title)}
         onClick={onPreview}
         className="certificate-image-frame relative flex aspect-[69/50] w-full flex-none cursor-zoom-in overflow-hidden rounded-xl border border-[var(--border)]"
       >
@@ -159,14 +178,21 @@ function CertificateCard({
 
       <div className="flex min-w-0 flex-1 flex-col items-start">
         <h3 className="mt-4 w-full break-words text-base font-semibold leading-snug text-pretty">
-          {certificate.title}
+          {content.title}
         </h3>
 
         <div className="mt-3 flex w-full min-w-0 flex-col gap-1">
           <span className="w-full break-words text-sm font-medium">
-            {certificate.issuer}
+            {content.issuer}
           </span>
-          <time className="mono-label">{certificate.date}</time>
+          <time dateTime={content.date} className="mono-label">
+            {formatDate(content.date, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              timeZone: "UTC",
+            })}
+          </time>
         </div>
 
         <a
@@ -175,7 +201,7 @@ function CertificateCard({
           rel="noopener noreferrer"
           className="button-secondary mt-auto w-full"
         >
-          View credential <span aria-hidden="true" className="ml-1">↗</span>
+          {labels.viewCredential} <span aria-hidden="true" className="ml-1">↗</span>
         </a>
       </div>
     </article>

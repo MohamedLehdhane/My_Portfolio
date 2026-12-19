@@ -2,24 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import Container from "./Container";
-
-const roles = ["Network Security", "SOC Operations", "Blue Team", "Cloud Security"];
-
-const navigationItems = [
-  { id: "about", label: "About" },
-  { id: "education", label: "Education" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "skills", label: "Skills" },
-  { id: "certifications", label: "Certifications" },
-  { id: "interests", label: "Interests" },
-] as const;
+import { useLanguage } from "../i18n/LanguageProvider";
+import type { Language } from "../i18n/LanguageProvider";
 
 type HeroLinks = {
   github: string;
   linkedin: string;
   email: string;
 };
+
+const NAVIGATION_ITEMS = [
+  { id: "about", label: "about" },
+  { id: "education", label: "education" },
+  { id: "experience", label: "experience" },
+  { id: "projects", label: "projects" },
+  { id: "skills", label: "skills" },
+  { id: "certifications", label: "certifications" },
+  { id: "interests", label: "interests" },
+] as const;
 
 export default function PortfolioHero({
   links,
@@ -30,10 +30,15 @@ export default function PortfolioHero({
   projectCount: number;
   skillAreaCount: number;
 }) {
+  const { dictionary, language, setLanguage } = useLanguage();
+  const roles = dictionary.hero.focusRoles;
   const [activeSection, setActiveSection] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
-  const [typedRole, setTypedRole] = useState(roles[0]);
+  const [typedRole, setTypedRole] = useState({ language: "en" as Language, value: roles[0] });
+  const visibleRole = prefersReducedMotion || typedRole.language !== language
+    ? roles[0]
+    : typedRole.value;
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const desktopNavRef = useRef<HTMLDivElement>(null);
@@ -43,10 +48,10 @@ export default function PortfolioHero({
     const updateActiveSection = () => {
       animationFrame = 0;
       const navBottom = document
-        .querySelector('nav[aria-label="Main navigation"]')
+        .querySelector("nav.navbar")
         ?.getBoundingClientRect().bottom ?? 0;
       const activationLine = window.scrollY + navBottom + 16;
-      const sections = navigationItems
+      const sections = NAVIGATION_ITEMS
         .map(({ id }) => {
           const element = document.getElementById(id);
           if (!element) return null;
@@ -56,7 +61,7 @@ export default function PortfolioHero({
           };
         })
         .filter(
-          (section): section is { id: typeof navigationItems[number]["id"]; top: number } =>
+          (section): section is { id: typeof NAVIGATION_ITEMS[number]["id"]; top: number } =>
             section !== null,
         )
         .sort((first, second) => first.top - second.top);
@@ -96,10 +101,7 @@ export default function PortfolioHero({
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setTypedRole(roles[0]);
-      return;
-    }
+    if (prefersReducedMotion) return;
 
     let roleIndex = 0;
     let characterIndex = 0;
@@ -109,7 +111,7 @@ export default function PortfolioHero({
     const typeNextCharacter = () => {
       const role = roles[roleIndex];
       characterIndex += deleting ? -1 : 1;
-      setTypedRole(role.slice(0, characterIndex));
+      setTypedRole({ language, value: role.slice(0, characterIndex) });
 
       let delay = deleting ? 55 : 95;
       if (!deleting && characterIndex === role.length) {
@@ -126,7 +128,7 @@ export default function PortfolioHero({
 
     timeout = window.setTimeout(typeNextCharacter, 250);
     return () => window.clearTimeout(timeout);
-  }, [prefersReducedMotion]);
+  }, [language, prefersReducedMotion, roles]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -158,7 +160,7 @@ export default function PortfolioHero({
 
   useEffect(() => {
     const desktopQuery = window.matchMedia(
-      "(min-width: 640px) and (hover: hover) and (pointer: fine)",
+      "(min-width: 860px) and (hover: hover) and (pointer: fine)",
     );
     const closeOnDesktop = () => {
       if (desktopQuery.matches) setMenuOpen(false);
@@ -211,7 +213,7 @@ export default function PortfolioHero({
 
   return (
     <>
-      <nav aria-label="Main navigation" className="navbar">
+      <nav aria-label={dictionary.navigation.label} className="navbar">
         <Container className="navbar-container relative flex items-center justify-between">
           <a href="#top" className="flex items-center gap-3" onClick={closeMenu}>
             <span className="brand-mark" aria-hidden="true">
@@ -223,27 +225,32 @@ export default function PortfolioHero({
           </a>
 
           <div ref={desktopNavRef} className="desktop-nav nav-panel items-center">
-            {navigationItems.map(item => (
+            {NAVIGATION_ITEMS.map(item => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 className={navLinkClass(item.id)}
                 aria-current={activeSection === item.id ? "location" : undefined}
               >
-                {item.label}
+                {dictionary.navigation[item.label]}
               </a>
             ))}
             <span className="nav-underline" aria-hidden="true" />
+            <LanguageSwitcher
+              language={language}
+              setLanguage={setLanguage}
+              label={dictionary.navigation.chooseLanguage}
+            />
           </div>
 
           <a href="#contact" className="button-primary nav-cta">
-            Let&apos;s Connect
+            {dictionary.navigation.connect}
           </a>
 
           <button
             ref={menuButtonRef}
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? dictionary.navigation.closeMenu : dictionary.navigation.openMenu}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen(open => !open)}
@@ -261,7 +268,7 @@ export default function PortfolioHero({
             inert={!menuOpen}
             className={`mobile-nav ${menuOpen ? "is-open" : ""}`}
           >
-            {navigationItems.map(item => (
+            {NAVIGATION_ITEMS.map(item => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -269,12 +276,17 @@ export default function PortfolioHero({
                 aria-current={activeSection === item.id ? "location" : undefined}
                 onClick={closeMenu}
               >
-                {item.label}
+                {dictionary.navigation[item.label]}
               </a>
             ))}
+            <LanguageSwitcher
+              language={language}
+              setLanguage={setLanguage}
+              label={dictionary.navigation.chooseLanguage}
+            />
             <a href="#contact" onClick={closeMenu} className="button-primary nav-cta">
-              Let&apos;s Connect
-              </a>
+              {dictionary.navigation.connect}
+            </a>
           </div>
         </Container>
       </nav>
@@ -285,7 +297,7 @@ export default function PortfolioHero({
         >
           <div className="order-1 max-w-3xl">
             <p className="mono-label hero-sequence hero-sequence-1 mb-5">
-              Hello, I&apos;m
+              {dictionary.hero.greeting}
             </p>
 
             <h1 className="hero-title hero-sequence hero-sequence-2">
@@ -294,17 +306,17 @@ export default function PortfolioHero({
             </h1>
 
             <p className="hero-sequence hero-sequence-3 mt-5 max-w-xl text-base font-medium leading-relaxed sm:text-lg">
-              Cybersecurity &amp; Digital Trust Engineering Student <span className="text-muted">|</span> ENSAJ
+              {dictionary.hero.role} <span className="text-muted">|</span> {dictionary.hero.institution}
             </p>
 
             <div className="hero-sequence hero-sequence-4 mt-4 flex min-h-7 items-center gap-3 text-sm font-medium sm:text-base">
-              <span className="mono-label">Focus</span>
-              <span>{typedRole}</span>
+              <span className="mono-label">{dictionary.hero.focus}</span>
+              <span>{visibleRole}</span>
               <span aria-hidden="true" className="h-5 w-px bg-[var(--text-secondary)]" />
             </div>
 
             <p className="hero-copy hero-sequence hero-sequence-5 mt-4">
-              Passionate about network security, cyber defense, and building secure digital environments.
+              {dictionary.hero.description}
             </p>
 
             <div className="hero-sequence-actions mt-7 flex flex-wrap items-center gap-3">
@@ -314,30 +326,61 @@ export default function PortfolioHero({
                 className="button-primary gap-2"
               >
                 <DownloadIcon />
-                Download CV (PDF)
+                {dictionary.hero.downloadCv}
               </a>
 
               <SocialIconLink href={links.linkedin} label="LinkedIn" icon="linkedin" />
               <SocialIconLink href={links.github} label="GitHub" icon="github" />
-              <SocialIconLink href={`mailto:${links.email}`} label="Email" icon="email" />
+              <SocialIconLink href={`mailto:${links.email}`} label={dictionary.hero.email} icon="email" />
             </div>
           </div>
 
           <aside className="quote-block order-2 lg:ml-auto">
             <blockquote className="quote-text">
-              Good security is invisible. Great security is{" "}
-              built in from the start.
+              {dictionary.hero.quote}
             </blockquote>
 
             <div className="mt-7 grid grid-cols-3 gap-3">
-              <Stat value={String(projectCount)} label="PROJECTS" />
-              <Stat value={String(skillAreaCount)} label="SKILL AREAS" />
-              <Stat value="∞" label="ALWAYS LEARNING" />
+              <Stat value={String(projectCount)} label={dictionary.hero.stats.projects} />
+              <Stat value={String(skillAreaCount)} label={dictionary.hero.stats.skillAreas} />
+              <Stat value="∞" label={dictionary.hero.stats.learning} />
             </div>
           </aside>
         </Container>
       </section>
     </>
+  );
+}
+
+function LanguageSwitcher({
+  language,
+  setLanguage,
+  label,
+}: {
+  language: Language;
+  setLanguage: (language: Language) => void;
+  label: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="language-switcher">
+      <button
+        type="button"
+        aria-pressed={language === "en"}
+        onClick={() => setLanguage("en")}
+        className="language-switcher-button"
+      >
+        EN
+      </button>
+      <span aria-hidden="true" className="language-switcher-divider">|</span>
+      <button
+        type="button"
+        aria-pressed={language === "fr"}
+        onClick={() => setLanguage("fr")}
+        className="language-switcher-button"
+      >
+        FR
+      </button>
+    </div>
   );
 }
 

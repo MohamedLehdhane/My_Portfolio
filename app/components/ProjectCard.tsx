@@ -4,10 +4,11 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { SiGithub } from "react-icons/si";
+import { useLanguage } from "../i18n/LanguageProvider";
+import type { ProjectId } from "../i18n/en";
 
 export type ProjectCardData = {
-  title: string;
-  description: string;
+  id: ProjectId;
   technologies: readonly string[];
   images: readonly string[];
   video?: string;
@@ -23,6 +24,8 @@ export default function ProjectCard({
   project: ProjectCardData;
   startDelayMs: number;
 }) {
+  const { dictionary } = useLanguage();
+  const content = dictionary.projects.items[project.id];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [previousIndex, setPreviousIndex] = useState<number | null>(null);
   const [isCrossfading, setIsCrossfading] = useState(false);
@@ -77,9 +80,11 @@ export default function ProjectCard({
     const card = cardRef.current;
     if (!card) return;
 
+    const requestFrame = window.requestAnimationFrame.bind(window);
+    const cancelFrame = window.cancelAnimationFrame.bind(window);
     if (!("IntersectionObserver" in window)) {
-      setIsVisible(true);
-      return;
+      const frame = requestFrame(() => setIsVisible(true));
+      return () => cancelFrame(frame);
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -171,7 +176,7 @@ export default function ProjectCard({
             <>
               <Image
                 src={currentImage}
-                alt={`${project.title} project screenshot`}
+                alt={dictionary.projects.screenshotAlt.replace("{project}", content.title)}
                 fill
                 sizes="(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 48vw, 100vw"
                 className={`z-10 object-cover object-top transition-opacity duration-200 ease-in-out motion-reduce:transition-none ${
@@ -196,7 +201,10 @@ export default function ProjectCard({
             <>
               <button
                 type="button"
-                aria-label={isPaused ? `Resume ${project.title} image slideshow` : `Pause ${project.title} image slideshow`}
+                aria-label={(isPaused
+                  ? dictionary.projects.resumeSlideshow
+                  : dictionary.projects.pauseSlideshow
+                ).replace("{project}", content.title)}
                 aria-pressed={isPaused}
                 onClick={() => {
                   setIsPaused(paused => !paused);
@@ -210,7 +218,7 @@ export default function ProjectCard({
               </button>
               <button
                 type="button"
-                aria-label={`Previous ${project.title} image`}
+                aria-label={dictionary.projects.previousImage.replace("{project}", content.title)}
                 onClick={() => manuallyShowSlide((currentIndex - 1 + project.images.length) % project.images.length)}
                 className="icon-button absolute left-3 top-1/2 z-30 h-9 w-9 -translate-y-1/2 opacity-0 group-hover/media:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
               >
@@ -218,7 +226,7 @@ export default function ProjectCard({
               </button>
               <button
                 type="button"
-                aria-label={`Next ${project.title} image`}
+                aria-label={dictionary.projects.nextImage.replace("{project}", content.title)}
                 onClick={() => manuallyShowSlide((currentIndex + 1) % project.images.length)}
                 className="icon-button absolute right-3 top-1/2 z-30 h-9 w-9 -translate-y-1/2 opacity-0 group-hover/media:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
               >
@@ -229,7 +237,9 @@ export default function ProjectCard({
                   <button
                     key={image}
                     type="button"
-                    aria-label={`Show image ${index + 1} of ${project.images.length}`}
+                    aria-label={dictionary.projects.showImage
+                      .replace("{index}", String(index + 1))
+                      .replace("{count}", String(project.images.length))}
                     aria-current={index === currentIndex ? "true" : undefined}
                     onClick={() => manuallyShowSlide(index)}
                     className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
@@ -247,17 +257,17 @@ export default function ProjectCard({
 
       <div className="flex flex-1 flex-col px-4 pb-4 sm:px-5 sm:pb-5">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h3 className="text-lg font-medium tracking-tight sm:text-xl">{project.title}</h3>
+          <h3 className="text-lg font-medium tracking-tight sm:text-xl">{content.title}</h3>
           {project.featured && (
             <span className="tag project-featured-tag shrink-0">
-              Featured
+              {dictionary.projects.featured}
             </span>
           )}
         </div>
 
-        <p className="line-clamp-3 text-sm leading-relaxed text-muted">{project.description}</p>
+        <p className="line-clamp-3 text-sm leading-relaxed text-muted">{content.description}</p>
 
-        <div className="mt-4 flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
+        <div className="mt-4 flex flex-wrap gap-2" aria-label={`${content.title} ${dictionary.projects.technologies}`}>
           {project.technologies.map(technology => (
             <span
               key={technology}
@@ -275,7 +285,7 @@ export default function ProjectCard({
             rel="noopener noreferrer"
             className="button-secondary mt-5 w-full gap-2"
           >
-            View Project <span aria-hidden="true">→</span>
+            {dictionary.projects.viewProject} <span aria-hidden="true">→</span>
           </a>
         )}
         {project.githubUrl && (

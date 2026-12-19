@@ -34,51 +34,57 @@ import {
 import { VscVscode } from "react-icons/vsc";
 import type { IconType } from "react-icons";
 import SectionHeader, { SECTION_WRAPPER_CLASS } from "./SectionHeader";
+import { useLanguage } from "../i18n/LanguageProvider";
+import type { Dictionary } from "../i18n/LanguageProvider";
 
 type SkillIcon =
   | { kind: "brand"; component: IconType }
   | { kind: "lucide"; component: LucideIcon };
 
-type Skill = {
-  name: string;
-  subtitle: string;
-  category: string;
-  icon: SkillIcon;
-};
-
-const SKILL_ITEMS: Skill[] = [
-  { name: "Cisco Networking", subtitle: "Network Infrastructure", category: "Networking", icon: { kind: "brand", component: SiCisco } },
-  { name: "TCP/IP", subtitle: "Internet Protocols", category: "Networking", icon: { kind: "lucide", component: Network } },
-  { name: "VLAN", subtitle: "Network Segmentation", category: "Networking", icon: { kind: "lucide", component: Cable } },
-  { name: "Routing", subtitle: "Path Selection", category: "Networking", icon: { kind: "lucide", component: Route } },
-  { name: "Switching", subtitle: "LAN Connectivity", category: "Networking", icon: { kind: "lucide", component: Workflow } },
-  { name: "Network Security", subtitle: "Network Defense", category: "Cybersecurity", icon: { kind: "lucide", component: ShieldCheck } },
-  { name: "Linux", subtitle: "Operating System", category: "Cybersecurity", icon: { kind: "brand", component: SiLinux } },
-  { name: "Wireshark", subtitle: "Packet Analysis", category: "Cybersecurity", icon: { kind: "brand", component: SiWireshark } },
-  { name: "Nmap", subtitle: "Network Scanning", category: "Cybersecurity", icon: { kind: "lucide", component: ScanSearch } },
-  { name: "Security Fundamentals", subtitle: "Core Concepts", category: "Cybersecurity", icon: { kind: "lucide", component: Shield } },
-  { name: "Python", subtitle: "Programming Language", category: "Programming", icon: { kind: "brand", component: SiPython } },
-  { name: "Java", subtitle: "Programming Language", category: "Programming", icon: { kind: "brand", component: SiOpenjdk } },
-  { name: "JavaScript", subtitle: "Programming Language", category: "Programming", icon: { kind: "brand", component: SiJavascript } },
-  { name: "TypeScript", subtitle: "Typed JavaScript", category: "Programming", icon: { kind: "brand", component: SiTypescript } },
-  { name: "SQL", subtitle: "Query Language", category: "Programming", icon: { kind: "lucide", component: Database } },
-  { name: "HTML", subtitle: "Markup", category: "Web & Frameworks", icon: { kind: "brand", component: SiHtml5 } },
-  { name: "CSS", subtitle: "Styling", category: "Web & Frameworks", icon: { kind: "brand", component: SiCss } },
-  { name: "Tailwind CSS", subtitle: "CSS Framework", category: "Web & Frameworks", icon: { kind: "brand", component: SiTailwindcss } },
-  { name: "React", subtitle: "UI Library", category: "Web & Frameworks", icon: { kind: "brand", component: SiReact } },
-  { name: "Node.js", subtitle: "JavaScript Runtime", category: "Web & Frameworks", icon: { kind: "brand", component: SiNodedotjs } },
-  { name: "Express.js", subtitle: "Web Framework", category: "Web & Frameworks", icon: { kind: "brand", component: SiExpress } },
-  { name: "Spring Boot", subtitle: "Java Framework", category: "Web & Frameworks", icon: { kind: "brand", component: SiSpringboot } },
-  { name: "MySQL", subtitle: "Relational Database", category: "Databases", icon: { kind: "brand", component: SiMysql } },
-  { name: "Git", subtitle: "Version Control", category: "Tools", icon: { kind: "brand", component: SiGit } },
-  { name: "GitHub", subtitle: "Code Hosting", category: "Tools", icon: { kind: "brand", component: SiGithub } },
-  { name: "VS Code", subtitle: "Code Editor", category: "Tools", icon: { kind: "brand", component: VscVscode } },
-  { name: "Cisco Packet Tracer", subtitle: "Network Simulator", category: "Tools", icon: { kind: "brand", component: SiCisco } },
+const SKILL_ICONS: readonly SkillIcon[] = [
+  { kind: "brand", component: SiCisco },
+  { kind: "lucide", component: Network },
+  { kind: "lucide", component: Cable },
+  { kind: "lucide", component: Route },
+  { kind: "lucide", component: Workflow },
+  { kind: "lucide", component: ShieldCheck },
+  { kind: "brand", component: SiLinux },
+  { kind: "brand", component: SiWireshark },
+  { kind: "lucide", component: ScanSearch },
+  { kind: "lucide", component: Shield },
+  { kind: "brand", component: SiPython },
+  { kind: "brand", component: SiOpenjdk },
+  { kind: "brand", component: SiJavascript },
+  { kind: "brand", component: SiTypescript },
+  { kind: "lucide", component: Database },
+  { kind: "brand", component: SiHtml5 },
+  { kind: "brand", component: SiCss },
+  { kind: "brand", component: SiTailwindcss },
+  { kind: "brand", component: SiReact },
+  { kind: "brand", component: SiNodedotjs },
+  { kind: "brand", component: SiExpress },
+  { kind: "brand", component: SiSpringboot },
+  { kind: "brand", component: SiMysql },
+  { kind: "brand", component: SiGit },
+  { kind: "brand", component: SiGithub },
+  { kind: "brand", component: VscVscode },
+  { kind: "brand", component: SiCisco },
 ];
 
-export default function SkillsSection({ categories }: { categories: readonly string[] }) {
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [displayedCategory, setDisplayedCategory] = useState("All");
+const CATEGORY_IDS = [
+  "networking",
+  "cybersecurity",
+  "programming",
+  "web",
+  "databases",
+  "tools",
+] as const;
+type SkillCategory = keyof Dictionary["skills"]["categories"];
+
+export default function SkillsSection() {
+  const { dictionary } = useLanguage();
+  const [activeCategory, setActiveCategory] = useState<SkillCategory>("all");
+  const [displayedCategory, setDisplayedCategory] = useState<SkillCategory>("all");
   const [gridVisible, setGridVisible] = useState(true);
   const filterTimeout = useRef<number | null>(null);
 
@@ -86,7 +92,7 @@ export default function SkillsSection({ categories }: { categories: readonly str
     if (filterTimeout.current !== null) window.clearTimeout(filterTimeout.current);
   }, []);
 
-  const selectCategory = (category: string) => {
+  const selectCategory = (category: SkillCategory) => {
     if (category === activeCategory) return;
 
     setActiveCategory(category);
@@ -100,9 +106,11 @@ export default function SkillsSection({ categories }: { categories: readonly str
     }, 120);
   };
 
-  const visibleSkills = displayedCategory === "All"
-    ? SKILL_ITEMS
-    : SKILL_ITEMS.filter(skill => skill.category === displayedCategory);
+  const visibleSkills = dictionary.skills.items
+    .map((skill, index) => ({ skill, index }))
+    .filter(({ skill }) =>
+      displayedCategory === "all" || skill.category === displayedCategory,
+    );
 
   return (
     <section
@@ -110,21 +118,21 @@ export default function SkillsSection({ categories }: { categories: readonly str
       className={SECTION_WRAPPER_CLASS}
     >
       <SectionHeader
-        title="Technical Skills"
-        subtitle="Skills and areas I am currently learning and practicing."
+        title={dictionary.skills.title}
+        subtitle={dictionary.skills.subtitle}
       />
 
-      <div role="group" aria-label="Filter skills by category" className="flex flex-wrap justify-center gap-2">
-        <FilterButton active={activeCategory === "All"} onClick={() => selectCategory("All")}>
-          All
+      <div role="group" aria-label={dictionary.skills.filterLabel} className="flex flex-wrap justify-center gap-2">
+        <FilterButton active={activeCategory === "all"} onClick={() => selectCategory("all")}>
+          {dictionary.skills.categories.all}
         </FilterButton>
-        {categories.map(category => (
+        {CATEGORY_IDS.map(category => (
           <FilterButton
             key={category}
             active={activeCategory === category}
             onClick={() => selectCategory(category)}
           >
-            {category}
+            {dictionary.skills.categories[category]}
           </FilterButton>
         ))}
       </div>
@@ -135,14 +143,14 @@ export default function SkillsSection({ categories }: { categories: readonly str
           gridVisible ? "opacity-100" : "opacity-0"
         }`}
       >
-        {visibleSkills.map(skill => (
+        {visibleSkills.map(({ skill, index }) => (
           <article
-            key={skill.name}
-            data-revealed={displayedCategory === "All" ? undefined : ""}
+            key={`${skill.category}-${index}`}
+            data-revealed={displayedCategory === "all" ? undefined : ""}
             className="surface-card flex min-h-40 flex-col items-center justify-center p-4 text-center"
           >
             <div className="mb-4 flex h-12 items-center justify-center">
-              <SkillIconView icon={skill.icon} />
+              <SkillIconView icon={SKILL_ICONS[index]} />
             </div>
             <h3 className="flex min-h-10 items-center justify-center text-sm font-medium leading-tight">
               {skill.name}
